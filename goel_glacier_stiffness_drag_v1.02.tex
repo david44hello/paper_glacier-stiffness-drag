@@ -1,0 +1,863 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,array,graphicx,placeins,enumitem,needspace}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={Satellites Pin Thwaites Glacier's Bed Friction Without Assumed Sliding Laws},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem*{lemma0inner}{Lemma 0}
+\makeatletter
+\newenvironment{lemma0}[1][]{%
+  \begin{lemma0inner}[#1]%
+  \def\@currentlabel{0}%
+}{\end{lemma0inner}}
+\makeatother
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheoremstyle{breakthm}%
+  {10pt}{8pt}{\itshape}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{breakthm}
+\newtheorem{openquestion}{Open Question}[section]
+\newtheorem{conjecture}[openquestion]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\allowdisplaybreaks
+\raggedbottom
+\emergencystretch=1.5em
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bw}{\mathbf{w}}
+\newcommand{\bc}{\mathbf{c}}
+\newcommand{\bg}{\mathbf{g}}
+\newcommand{\bb}{\mathbf{b}}
+\newcommand{\br}{\mathbf{r}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bA}{\mathbf{A}}
+\newcommand{\bD}{\mathbf{D}}
+\newcommand{\bI}{\mathbf{I}}
+\newcommand{\bM}{\mathbf{M}}
+\newcommand{\bN}{\mathbf{N}}
+\newcommand{\bW}{\mathbf{W}}
+\newcommand{\bSigma}{\boldsymbol{\Sigma}}
+\newcommand{\btau}{\boldsymbol{\tau}}
+\newcommand{\beps}{\dot{\boldsymbol{\varepsilon}}}
+\newcommand{\epsE}{\dot{\varepsilon}_e}
+\newcommand{\hs}{\hat{\mathbf{s}}}
+\newcommand{\hn}{\hat{\mathbf{n}}}
+\newcommand{\hu}{\hat{\mathbf{u}}}
+\newcommand{\Piso}{\mathcal{P}_{\mathrm{iso}}}
+\newcommand{\Calign}{\mathcal{C}_{\mathrm{align}}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\sym}{sym}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sd}{sd}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\erfc}{erfc}
+
+\title[Satellites Pin Thwaites Glacier's Bed Friction]{Satellites Pin Thwaites Glacier's Bed Friction\\Without Assumed Sliding Laws}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 14, 2026. This version: December 14, 2026.}
+\subjclass[2020]{Primary 86A40, 76A05, 35F05; Secondary 90C25, 65N30, 86A22}
+\keywords{Antarctic ice streams, shallow-shelf approximation, basal drag, ice stiffness, inverse ambiguity, conic duality, Thwaites Glacier, Pine Island Glacier}
+
+\begin{document}
+
+\begin{abstract}
+In the two-dimensional shallow-shelf approximation (SSA), projecting momentum balance onto $\bu^\perp = (-v, u)$ eliminates any isotropic dissipative basal drag $\btau_b = \gamma(x,y)\bu$ ($\gamma \ge 0$). This leaves a linear weak-form transport equation for depth-averaged stiffness $B(x,y)$ alone, without Tikhonov regularization or an assumed sliding law. Its characteristic curves give an exact nonlinear $(B,\gamma)$ gauge family; imposing $\btau_b\cdot\bu \ge 0$ restricts $B$ to a weak-$*$ compact convex set with strong Farkas--SOCP duality and hypercube variance bounds. We also eliminate spatial slipperiness $\beta^2(x,y)$ linearly across two velocity epochs and prove 3D Blatter--Pattyn vertical-shear bounds. Applied to Antarctic data, four floating shelves give $0/4$ false positives; Pine Island is unpinned; Thwaites dissipates $\ge 71.2\%$ of its driving power at the bed over $2{,}065$ unconstrained $2\,\mathrm{km}$ pixels; and 2014--2022 softening ($B_2 \le B_1$) or lubrication ($\beta_2^2 \le \beta_1^2$) leaves the sliding exponent $m$ undetermined.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Basal-Drag Ambiguity in Antarctic Ice Streams}
+
+Much of the spread in twenty-first-century Antarctic sea-level projections comes from a handful of fast outlet glaciers: Pine Island, Thwaites, the Siple Coast ice streams, and the Totten--Moscow University outlet~\cite{Rig11,Get25,Lil26}. From satellite interferometry and altimetry we know the surface velocity $\bu(x,y)$, ice thickness $H(x,y)$, and surface elevation $s(x,y)$, which enter the shallow-shelf force balance
+\[
+  \btau_b(x,y) \;=\; -\rho_i g H\nabla s \;+\; \nabla\cdot\big(B(x,y)\,\bM(\bu, H; n)\big).
+\]
+Neither $\btau_b$ nor $B$ is measured from space; models usually set $\btau_b = \beta^2|\bu|^{1/m-1}\bu$ or a regularized-Coulomb law~\cite{Sch05,Gil16,Jou19,Zoe20}, with $B(x,y) = A(T)^{-1/n}(1 - D(x,y))$ in Glen's law~\cite{Cuf10,Mil22,Wan25}.
+
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_prior_vs_this_paper.pdf}
+  \caption{Regularization-free basal-drag power bounds on Antarctic basins. \textbf{(a)}~Existing adjoint and linearized inversions use Tikhonov smoothing and assumed sliding laws, so regularization-free bounds on grounded streams stay open ($\btau_b \equiv \mathbf{0}$ on floating shelves). \textbf{(b)}~Theorems~\ref{thm:elim}--\ref{thm:socp} give $0/4$ false positives on floating-shelf controls and exclude infeasible power fractions (pale red). Pine Island and Siple Coast stay open, while Thwaites is bed-dissipated over $2{,}065$ unconstrained $2\,\mathrm{km}$ pixels ($\ge 71.2\%$ at $\tau = 330.2$; $\ge 73.4\%$ at $\tau_{\mathrm{cal}} = 190.5$).}
+  \label{fig:overview}
+\end{figure}
+
+\subsection{Prior Regularized and Linearized Inversions}
+
+MacAyeal's control method~\cite{Mac89,Mac93} minimizes a regularized PDE-constrained misfit in $(\beta^2, B)$~\cite{Gol13,Art15,Bri21,Wol23}. In linearized perturbation theory, Gudmundsson and Raymond~\cite{Gud08} proved that $\nabla\cdot(B\bM)$ damps short-wavelength $\btau_b$ anomalies and aliases $\delta B$ into $\delta\btau_b$. Later studies tested strain-rate-weighted penalties~\cite{Ran21}, L-curve sweeps~\cite{Wol23}, 40- to 60-member friction ensembles~\cite{Jag26a,Jag26b}, and linearized Gaussian MAP inversions on idealized channels where large $|\nabla\bu|$ allows joint retrieval with high-frequency damping~\cite{Sch26}.
+
+On floating shelves, $\btau_b \equiv \mathbf{0}$ decouples $B$ from the bed, so force budgets~\cite{Bon18,Mil22} and neural flow-law regressions~\cite{Wan25} infer $n \approx 4$ and grain-size-sensitive creep directly. On grounded streams, $B(x,y)$ and $\btau_b(x,y)$ stay coupled: Pine Island has fractured shear margins~\cite{Ray96,Wat24} and evolving basal hydrology~\cite{Bou19}; Thwaites flows over sparse sticky spots and transverse ribs on weak till~\cite{Ser13,Jou24}; and multi-epoch inversions~\cite{Gil16,Jou19,Jou24} span $m \in [1, 3]$ to $m \ge 5$--$\infty$~\cite{Zoe20}.
+
+\subsection{Summary of Results}
+
+We build on force-budget decompositions~\cite{Van89,Ray96} and linearized joint-inversion analyses~\cite{Gud08,Sch26} to ask what steady-state and multi-epoch fields $(\bu, H, s)$ constrain about $(B, \btau_b, m, n)$ without Tikhonov smoothing or an assumed sliding law, given explicit stiffness bounds, discrete trial spaces, and working error models (Figure~\ref{fig:overview}, Table~\ref{tab:overview}).
+
+\begin{table}[t]
+\centering
+\caption{Capabilities of prior ice-stream inverse frameworks versus the exact regularization-free framework developed here.}
+\label{tab:overview}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Property} & \textbf{Regularized adjoint inversions}~\cite{Mac89,Gol13,Wol23} & \textbf{Linearized / MAP perturbation}~\cite{Gud08,Sch26} & \textbf{This paper (Theorems~\ref{thm:elim}--\ref{thm:bp})} \\
+\midrule
+Sliding-law prior & Parametric Weertman or Coulomb law & Local linearized $\beta^2$ perturbation & \textbf{None:} any isotropic dissipative $\btau_b = \gamma\bu$ ($\gamma \ge 0$) \\
+Tikhonov smoothing & Required to stabilize inversion & Gaussian prior covariance on $(B,\beta^2)$ & \textbf{None:} nested $Q_1$ up to unconstrained $2\,\mathrm{km}$ pixels \\
+Stiffness--drag ambiguity & Masked by L-curve choice & Local linearized channel sensitivity & Exact nonlinear $(B,\gamma)$ gauge family \& closed-orbit invariant \\
+Basal power bounds & Prior-dependent point or ensemble fit & Local posterior variance & Certified relaxed convex Lemma-0 intervals ($\Pi_b/\Pi_d$) \\
+Multi-epoch $m$ test & Joint nonlinear inversion with fixed $B$ & Not addressed & Linear weak $\beta^2$-elimination + lubrication inequality \\
+3D vertical-shear check & Separate full-Stokes runs & 2D SSA only & Exact Blatter--Pattyn leakage identity + 16-layer stress tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Theorem~\ref{thm:elim} projects the SSA force balance onto $\bu^\perp = (-v, u)$, eliminating every isotropic dissipative traction $\btau_b = \gamma\bu$ ($\gamma \ge 0$). The result is a linear weak-form transport equation for $B$ alone, with no derivatives of $B$, no second derivatives of $\bu$, and a measure-valued converse on active-flow subdomains. Theorem~\ref{thm:gauge} expresses the characteristic vector $\bc = \bM\bu^\perp$ in flowline coordinates $\{\hs, \hn\}$. On any regular boundary-to-boundary flowbox this gives an infinite-dimensional nonlinear $(B,\gamma)$ gauge family, along with a closed-orbit compatibility invariant and an exploratory alignment diagnostic $\Calign$. Lemma~\ref{lem:energy} sets up the weighted energy-rate balance, straight-channel blindness reproduces the 1D $B/\tau_b$ trade-off, and~\eqref{eq:channel-ceiling} generalizes classical lateral-drag force budgets~\cite{Van89,Ray96}.
+
+Theorem~\ref{thm:socp} establishes strong Farkas--SOCP duality (checked to $10^{-11}$--$10^{-12}$) for the block-diagonal nonnegative-excess Mahalanobis problem on nested bilinear $Q_1$ spaces and native $2\,\mathrm{km}$ pixels. It also supplies $O(h^2)$ patch bounds, machine-precision ($10^{-16}$) discrete integration by parts on a 1-pixel halo, and a conservative triangle-inequality variance bound over spatially varying $\bb \in [B_{\mathrm{lo}}, B_{\mathrm{cap}}]^P$. Across two velocity epochs, Theorem~\ref{thm:multiepoch} removes arbitrary spatial slipperiness $\beta^2(x,y)$ linearly at each fixed $m \in [1, \infty]$ and yields a one-sided linear inequality under subglacial lubrication $\beta_2^2 \le \beta_1^2$. Finally, Theorem~\ref{thm:bp} derives 3D Blatter--Pattyn vertical-shear bounds, tested against disjoint-calibration 16-layer runs and official Antarctic datasets~\cite{Rig11,Rig17,How19,Mor20,Gar25,Hoo26}.
+
+\section{Governing Equations and Weighted Energy-Rate Balance}\label{sec:gov}
+
+Let $\Omega \subset \R^2$ be a bounded Lipschitz domain of grounded or floating ice. Let $\bu = (u, v) \in W^{1,\infty}(\Omega; \R^2)$ be the horizontal velocity with speed $U := |\bu|$, $H \in L^\infty(\Omega)$ the ice thickness ($H \ge H_0 > 0$), $s \in W^{1,\infty}(\Omega)$ the surface elevation, and $\btau_d := -\rho_i g H \nabla s$ the gravitational driving stress ($\rho_i = 917\,\mathrm{kg\,m^{-3}}$, $g = 9.81\,\mathrm{m\,s^{-2}}$). Define the symmetric 2D strain-rate tensor $\beps := \frac{1}{2}(\nabla\bu + (\nabla\bu)^\top)$ and effective strain rate
+\[
+  \epsE(\bu) \;:=\; \sqrt{\dot\varepsilon_{xx}^2 + \dot\varepsilon_{yy}^2 + \dot\varepsilon_{xx}\dot\varepsilon_{yy} + \dot\varepsilon_{xy}^2},
+\]
+after substituting incompressibility $\dot\varepsilon_{zz} = -(\dot\varepsilon_{xx}+\dot\varepsilon_{yy})$. Under Glen's isotropic rheology with exponent $n \ge 1$ and depth-averaged stiffness $B(x,y) > 0$ (effective viscosity $\eta = \frac{1}{2}B\epsE^{(1-n)/n}$; $1\,\mathrm{MPa\,yr}^{1/3} = 3.160\times 10^8\,\mathrm{Pa\,s}^{1/3}$), the depth-integrated membrane stress tensor is $\bN = B\,\bM(\bu, H; n)$, where
+\begin{equation}\label{eq:Mdef}
+  \bM(\bu, H; n) \;:=\; H\,\epsE^{(1-n)/n}\big(\beps + (\tr\beps)\bI_2\big).
+\end{equation}
+The quasi-static Shallow Shelf / Shelfy-Stream Approximation (SSA) momentum balance reads
+\begin{equation}\label{eq:ssa}
+  \btau_b(x,y) \;=\; \btau_d(x,y) \;+\; \nabla\cdot\big(B(x,y)\,\bM(\bu, H; n)\big) \qquad \text{in }\Omega.
+\end{equation}
+On floating shelves, zero basal drag $\btau_b \equiv \mathbf{0}$ gives $\nabla\cdot(B\bM) + \btau_d = \mathbf{0}$ in $\mathcal{D}'(\Omega)$.
+
+\begin{definition}[Isotropic Dissipative Basal Traction]\label{def:traction}
+A distributional traction $\btau_b \in \mathcal{D}'(\Omega; \R^2)$ is \emph{isotropic and thermodynamically dissipative} with respect to $\bu$ if there exists a nonnegative Radon measure $\gamma \in \mathcal{M}_+(\Omega)$ such that $\langle \btau_b, \bw\rangle = \int_\Omega (\bw\cdot\bu)\,d\gamma$ for all $\bw \in C_c^\infty(\Omega; \R^2)$.
+\end{definition}
+
+Whenever $d\gamma = \gamma_{\mathrm{abs}}(x,y)\,dA$ is absolutely continuous (which holds automatically on $\Omega_+$ when $B\bM \in W^{1,1}_{\mathrm{loc}}(\Omega)$), $\btau_b = \gamma_{\mathrm{abs}}\bu$ includes Weertman, Budd, regularized-Coulomb, and plastic till sliding laws with arbitrary spatial slipperiness $\beta^2(x,y)$ and effective pressure $N_e(x,y)$. Keeping the measure-valued relaxation handles discontinuous $B \in L^\infty_+(\Omega)$, where a step jump across a shear line produces a line-supported Dirac traction.
+
+\begin{lemma0}[Weighted Energy-Rate Balance]\label{lem:energy}
+By symmetry of $\bM$ and $\beps = \sym(\nabla\bu)$, pointwise contraction gives $\bM:\nabla\bu = 2H\epsE^{(n+1)/n} \ge 0$. For every nonnegative weight $\psi \in W_0^{1,\infty}(\Omega)$ ($\psi \ge 0$), any solution of~\eqref{eq:ssa} obeys
+\begin{equation}\label{eq:energy}
+  \Pi_b[\psi] \;+\; \Pi_{\mathrm{visc}}[B;\psi] \;+\; \Pi_{\mathrm{flux}}[B;\psi] \;=\; \Pi_d[\psi],
+\end{equation}
+where $\Pi_d[\psi] := \iint_\Omega \psi(\bu\cdot\btau_d)\,dA$, $\Pi_b[\psi] := \langle \btau_b, \psi\bu\rangle$, $\Pi_{\mathrm{visc}}[B;\psi] := \iint_\Omega 2\psi B H \epsE^{(n+1)/n}\,dA \ge 0$, and $\Pi_{\mathrm{flux}}[B;\psi] := \iint_\Omega B(\bM\bu)\cdot\nabla\psi\,dA$.
+\end{lemma0}
+
+\begin{proof}
+Expanding $\bM:\beps$ gives $H\epsE^{(1-n)/n}[\dot\varepsilon_{xx}(2\dot\varepsilon_{xx}+\dot\varepsilon_{yy}) + \dot\varepsilon_{yy}(\dot\varepsilon_{xx}+2\dot\varepsilon_{yy}) + 2\dot\varepsilon_{xy}^2] = 2H\epsE^{(n+1)/n} \ge 0$. Testing~\eqref{eq:ssa} against $\psi\bu$ and integrating by parts yields $\Pi_b[\psi] = \Pi_d[\psi] - \iint_\Omega B(\bM:\nabla(\psi\bu))\,dA$. Substituting $\nabla(\psi\bu) = \psi\nabla\bu + \bu\otimes\nabla\psi$ gives~\eqref{eq:energy}.
+\end{proof}
+
+Internal viscous dissipation $\Pi_{\mathrm{visc}}$ is always nonnegative, while $\Pi_{\mathrm{flux}}$ measures membrane stress-transfer power across $\supp(\nabla\psi)$. On an open interior patch where upstream ice pushes across the boundary ($\Pi_{\mathrm{flux}} < 0$), $\Pi_b/\Pi_d = 1 - (\Pi_{\mathrm{visc}} + \Pi_{\mathrm{flux}})/\Pi_d$ can physically exceed $100\%$ while $\Pi_{\mathrm{visc}} \ge 0$. On a closed zero-traction boundary ($\Pi_{\mathrm{flux}} \equiv 0$), $\Pi_b/\Pi_d$ lies in $[0, 1]$.
+
+\section{\texorpdfstring{Exact Mathematical Theory (Theorems~\ref{thm:elim}--\ref{thm:bp})}{Exact Mathematical Theory (Theorems 1-5)}}\label{sec:theory}
+
+\subsection{\texorpdfstring{Theorem~\ref{thm:elim}: Transverse Basal-Drag Elimination and Measure-Valued Converse}{Theorem 1: Transverse Basal-Drag Elimination and Measure-Valued Converse}}
+
+Let $\bu^\perp := (-v, u)^\top$ and let $\Omega_+ := \{\mathbf{x} \in \Omega : |\bu(\mathbf{x})| > 0\}$ be the active-flow open set.
+
+\begin{theorem}[Weak-Form Characterization of Isotropic Dissipative Basal Traction]\label{thm:elim}
+Assume $\bu \in W^{1,\infty}(\Omega; \R^2)$, $\bM(\cdot; n) \in L^\infty(\Omega; \mathrm{Sym}_2(\R))$, $\btau_d \in L^1(\Omega; \R^2)$, and $B \in L^\infty_+(\Omega)$.
+\begin{enumerate}
+  \item \emph{(Necessity)} If $(\bu, H, s, B, \btau_b)$ solves~\eqref{eq:ssa} in $\mathcal{D}'(\Omega)$ with isotropic dissipative traction $\btau_b$ (Definition~\ref{def:traction}), then
+  \begin{subequations}
+  \begin{align}
+    \iint_\Omega B\,\big(\bM : \nabla(\varphi\bu^\perp)\big)\,dA &\;=\; \iint_\Omega \varphi\,(\bu^\perp \cdot \btau_d)\,dA \qquad \forall\,\varphi \in W_0^{1,\infty}(\Omega), \label{eq:weak-eq} \\
+    \iint_\Omega B\,\big(\bM : \nabla(\psi\bu)\big)\,dA &\;\le\; \iint_\Omega \psi\,(\bu \cdot \btau_d)\,dA \qquad \forall\,\psi \in W_0^{1,\infty}(\Omega),\;\psi \ge 0. \label{eq:weak-ub}
+  \end{align}
+  \end{subequations}
+  Neither~\eqref{eq:weak-eq} nor~\eqref{eq:weak-ub} differentiates $B$ or takes second derivatives of $\bu$.
+  \item \emph{(First-Order Transport PDE)} When $B, \bM \in C^1(\Omega_+)$,~\eqref{eq:weak-eq} is pointwise equivalent to the scalar linear transport equation
+  \begin{equation}\label{eq:transport}
+    \bc\cdot\nabla B + a B \;=\; f, \qquad \bc := \bM\bu^\perp,\quad a := \bu^\perp\cdot(\nabla\cdot\bM),\quad f := -\bu^\perp\cdot\btau_d.
+  \end{equation}
+  \item \emph{(Measure-Valued Converse on Active-Flow Subdomains)} On any open subdomain $U \Subset \Omega_+$ where $|\bu| \ge u_{\min} > 0$, suppose $B \in L^\infty_+(U)$ satisfies~\eqref{eq:weak-eq}--\eqref{eq:weak-ub} for all $\varphi, \psi \in C_c^\infty(U)$ ($\psi \ge 0$). Then $\btau_b := \btau_d + \nabla\cdot(B\bM)$ has the unique representation $\langle \btau_b, \bw\rangle = \int_U (\bw\cdot\bu)\,d\gamma$ with nonnegative Radon measure $\gamma := |\bu|^{-2}\mu_b \in \mathcal{M}_+(U)$. If $B\bM \in W^{1,1}_{\mathrm{loc}}(U)$, then $\gamma$ has a nonnegative density $\gamma_{\mathrm{abs}} \in L^1_{\mathrm{loc}}(U)$. Restricting to $U \Subset \Omega_+$ excludes stagnation-point tractions where $\bu = \mathbf{0}$ makes $\varphi\bu^\perp$ and $\psi\bu$ vanish.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For part~(1), take $\varphi, \psi \in C_c^\infty(\Omega)$ with $\psi \ge 0$. Testing~\eqref{eq:ssa} against $\bw = \varphi\bu^\perp \in W_c^{1,\infty}(\Omega;\R^2)$ kills $\int_\Omega \varphi(\bu^\perp\cdot\bu)\,d\gamma = 0$, while $\langle \nabla\cdot(B\bM), \bw\rangle = -\iint_\Omega B(\bM:\nabla\bw)\,dA$, giving~\eqref{eq:weak-eq}. Testing against $\psi\bu$ yields $\int_\Omega \psi|\bu|^2\,d\gamma \ge 0$, which gives~\eqref{eq:weak-ub}. To reach arbitrary $\varphi, \psi \in W_0^{1,\infty}(\Omega)$ even if $\gamma$ is only locally finite, pick smooth cutoffs $\eta_k \in C_c^\infty(\Omega)$ with $0 \le \eta_k \le 1$, $\eta_k \uparrow 1$, and $|\nabla\eta_k| \le C/\dist(\cdot,\partial\Omega)$. Put $\varphi_k = \eta_k\varphi$ and $\psi_k = \eta_k\psi$. On the bounded Lipschitz domain $\Omega$, $|\varphi(\mathbf{x})| \le \|\nabla\varphi\|_{L^\infty}\dist(\mathbf{x},\partial\Omega)$, so $\nabla(\varphi_k\bu^\perp)$ and $\nabla(\psi_k\bu)$ stay uniformly bounded in $L^\infty$ and converge almost everywhere; dominated convergence passes~\eqref{eq:weak-eq}--\eqref{eq:weak-ub} to the limit.
+
+For part~(2), integrating~\eqref{eq:weak-eq} back by parts for $C^1$ fields gives $\bu^\perp\cdot(\btau_d + \bM\nabla B + B\nabla\cdot\bM) = 0$. Symmetry $\bM^\top = \bM$ gives $\bu^\perp\cdot(\bM\nabla B) = (\bM\bu^\perp)\cdot\nabla B$, proving~\eqref{eq:transport}.
+
+For part~(3), $|\bu|^{-2} \in W^{1,\infty}(U)$ on $U \Subset \Omega_+$. Any $\bw \in C_c^\infty(U;\R^2)$ therefore splits as $\bw = \psi_{\bw}\bu + \varphi_{\bw}\bu^\perp$ with $\psi_{\bw}, \varphi_{\bw} \in W_c^{1,\infty}(U)$. Standard mollification and dominated convergence (using $B, \bM \in L^\infty$ and $\btau_d \in L^1$) extend~\eqref{eq:weak-eq}--\eqref{eq:weak-ub} from $C_c^\infty(U)$ to $W_c^{1,\infty}(U)$. Equation~\eqref{eq:weak-eq} kills the transverse piece. Equation~\eqref{eq:weak-ub} and the Riesz--Schwartz theorem represent $\mu_b(\psi) := \langle \btau_b, \psi\bu\rangle$ as a nonnegative Radon measure on $U$, giving $d\gamma = |\bu|^{-2}d\mu_b$. When $B\bM \in W^{1,1}_{\mathrm{loc}}(U)$, $\btau_b \in L^1_{\mathrm{loc}}(U;\R^2)$, so $\gamma$ is absolutely continuous with density $(\btau_b\cdot\bu)/|\bu|^2 \ge 0$.
+\end{proof}
+
+\subsection{\texorpdfstring{Theorem~\ref{thm:gauge}: Flowline Characteristics, Gauge Blindness, and Lateral-Drag Ceiling}{Theorem 2: Flowline Characteristics, Gauge Blindness, and Lateral-Drag Ceiling}}
+
+\begin{theorem}[Flowline Characteristics, Gauge Family, and Channel Ceiling]\label{thm:gauge}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Flowline Characteristic Decomposition)} In the orthonormal flowline frame $\hs := \bu/U$, $\hn := \bu^\perp/U$, write $\dot\varepsilon_{ss} = \hs^\top\beps\hs$, $\dot\varepsilon_{nn} = \hn^\top\beps\hn$, and $\dot\varepsilon_{sn} = \hs^\top\beps\hn$. Then the characteristic vector of~\eqref{eq:transport} takes the exact form
+  \begin{equation}\label{eq:char}
+    \bc \;=\; \bM\bu^\perp \;=\; H U\,\epsE^{(1-n)/n}\,\Big(\dot\varepsilon_{sn}\,\hs \;+\; \big(2\dot\varepsilon_{nn} + \dot\varepsilon_{ss}\big)\,\hn\Big).
+  \end{equation}
+  Define the dimensionless exploratory local characteristic-alignment diagnostic
+  \[
+    \Calign(\mathbf{x}) \;:=\; \frac{|\dot\varepsilon_{sn}|}{\sqrt{\dot\varepsilon_{sn}^2 + (2\dot\varepsilon_{nn} + \dot\varepsilon_{ss})^2}} \;=\; |\hat{\bc}\cdot\hs| \;\in\; [0, 1].
+  \]
+  In pure lateral shear ($\dot\varepsilon_{ss} = \dot\varepsilon_{nn} = 0$, $\dot\varepsilon_{sn} \neq 0$), $\Calign = 1$ and $\bc \parallel \hs$ runs along flowlines. In pure extensional or convergent trunks ($\dot\varepsilon_{sn} = 0$, $2\dot\varepsilon_{nn}+\dot\varepsilon_{ss} \neq 0$), $\Calign = 0$ and $\bc \parallel \hn$ crosses flowlines. Caustics ($\bc = \mathbf{0}$) occur where $\dot\varepsilon_{sn} = 0$ and $\dot\varepsilon_{ss} + 2\dot\varepsilon_{nn} = 0$.
+  \item \emph{(Nonlinear Gauge Family on a Regular Characteristic Flowbox)} Let $U \subset \Omega$ be a boundary-to-boundary characteristic flowbox whose inflow and outflow caps lie on $\partial\Omega$, uniformly regular up to $\overline{U}$: $\inf_{\overline{U}} |\bu| > 0$, $\inf_{\overline{U}}\epsE(\bu) > 0$, $\bu \in C^3(\overline{U};\R^2)$, $H \in C^2(\overline{U})$, $\inf_{\overline{U}}|\bc| > 0$, and there is a $C^1$-diffeomorphism $\Phi: [s_-, s_+]\times[-\delta,\delta] \to \overline{U}$ rectifying $\bc$ onto $\partial_s$ with caps $\Phi(\{s_\pm\}\times[-\delta,\delta]) \subset \partial\Omega$ and transversal $\Sigma_{\mathrm{in}} := \Phi(\{s_0\}\times(-\delta,\delta))$. For any $g \in C_c^1(\Sigma_{\mathrm{in}})$ vanishing near the lateral walls $\Phi([s_-,s_+]\times\{\pm\delta\})$, set
+  \[
+    B_0(\Phi(s,\xi)) \;=\; g(\xi)\exp\!\left(-\int_{s_0}^s a(\Phi(\sigma,\xi))\,d\sigma\right) \in C^1(\overline{U}),
+  \]
+  extended by zero to $C^1(\Omega)$. Then $B_0$ solves $\bc\cdot\nabla B_0 + aB_0 = 0$ throughout $\Omega$, shifting boundary traces only on $\partial\Omega \cap \partial U$. For any strictly interior feasible pair $(B, \gamma_{\mathrm{abs}})$ with $B_{\min} < \inf_U B \le \sup_U B < B_{\max}$ and $\inf_U \gamma_{\mathrm{abs}} > 0$, every perturbation with $\|g\|_{C^1(\Sigma_{\mathrm{in}})}$ small enough,
+  \begin{equation}\label{eq:gauge}
+    \widetilde{B} = B + B_0, \qquad \widetilde{\gamma}_{\mathrm{abs}} = \gamma_{\mathrm{abs}} + U^{-2}\,\bu\cdot\nabla\cdot(B_0\bM),
+  \end{equation}
+  keeps $\widetilde{B} \in [B_{\min}, B_{\max}]$ and $\widetilde{\gamma}_{\mathrm{abs}} \ge 0$ across $\Omega$ while reproducing $(\bu, H, s)$ identically. In a uniform parallel channel $\bu = (u(y), 0)$ with $H = H(y)$, $a \equiv 0$ and $\bc = (H|u'/2|^{(1-n)/n}uu'/2, 0)^\top$, turning the classical 1D $B(y)/\tau_b(y)$ trade-off into an exact PDE kernel.
+  \item \emph{(Closed-Orbit Compatibility Invariant)} Along any closed integral curve $\Gamma \subset \Omega_+$ of $\bc$ with period $T$ and $\int_0^T a(\Gamma(t))\,dt = 0$, solvability of~\eqref{eq:transport} requires the boundary-free identity $\int_0^T \exp\!\big(\int_0^t a(\Gamma(r))\,dr\big)\,f(\Gamma(t))\,dt = 0$.
+  \item \emph{(Weak-$*$ Compactness and Lateral-Drag Ceiling)} Given bounds $0 < B_{\min} \le B \le B_{\max}$, the feasible set $\Piso(\bu, H, s; n) \subset L^\infty(\Omega)$ defined by~\eqref{eq:weak-eq}--\eqref{eq:weak-ub} and $B \in [B_{\min}, B_{\max}]$ is convex and weak-$*$ compact (possibly empty). On any strip $(x_1, x_2)\times(-W_0, W_0) \subset \Omega$ where $B\bM \in W^{1,1}$, for almost every $x \in (x_1, x_2)$ with $u > 0$ and margin shear $\dot\varepsilon_{xy}(-W_0) > 0 > \dot\varepsilon_{xy}(W_0)$, integrating $\tau_{b,x} = \tau_{d,x} + \partial_x(BM_{xx}) + \partial_y(BM_{xy}) \ge 0$ across $[-W_0, W_0]$ yields
+  \begin{equation}\label{eq:channel-ceiling}
+    \big(BH\,\epsE^{(1-n)/n}|\dot\varepsilon_{xy}|\big)\big|_{y=-W_0} + \big(BH\,\epsE^{(1-n)/n}|\dot\varepsilon_{xy}|\big)\big|_{y=W_0} \;\le\; \int_{-W_0}^{W_0}\Big(\tau_{d,x}(x,y) + \partial_x(BM_{xx})\Big)\,dy.
+  \end{equation}
+  Under pure lateral shear at $y = \pm W_0$, the left-hand side simplifies to $(BH|u'/2|^{1/n})|_{-W_0} + (BH|u'/2|^{1/n})|_{W_0}$. In uniform parallel flow ($\partial_x u \equiv 0$, $v \equiv 0$), $\partial_x(BM_{xx}) \equiv 0$, leaving a sliding-law-free upper bound on margin stiffness $B(\pm W_0)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In part~(1), rotating $\bM$ into $\{\hs, \hn\}$ yields $M_{sn} = H\epsE^{(1-n)/n}\dot\varepsilon_{sn}$ and $M_{nn} = H\epsE^{(1-n)/n}(2\dot\varepsilon_{nn}+\dot\varepsilon_{ss})$, giving~\eqref{eq:char}.
+
+In part~(2), $\bu \in C^3(\overline{U})$, $H \in C^2(\overline{U})$, and $\inf_{\overline{U}}\epsE > 0$ imply $\bM \in C^2(\overline{U})$ and $\bc, a \in C^1(\overline{U})$ with finite norms up to both caps. Through the $C^1$-diffeomorphism $\Phi$ on $[s_-, s_+]\times[-\delta, \delta]$, $B_0 \in C^1(\overline{U})$ vanishes near the lateral walls $\partial U \cap \Omega$, extends smoothly by zero to $C^1(\Omega)$, and obeys $\|B_0\|_{C^1(\overline{U})} \le C\|g\|_{C^1(\Sigma_{\mathrm{in}})}$. Since $\bM \in C^2(\overline{U})$ and $\inf_{\overline{U}}U > 0$, we have $\|U^{-2}\bu\cdot\nabla\cdot(B_0\bM)\|_{L^\infty(U)} \le C'\|g\|_{C^1(\Sigma_{\mathrm{in}})}$. Strict interiority of $B$ and $\inf_U\gamma_{\mathrm{abs}} > 0$ therefore keep $\widetilde{B} \in [B_{\min}, B_{\max}]$ and $\widetilde{\gamma}_{\mathrm{abs}} \ge 0$ for small $\|g\|_{C^1(\Sigma_{\mathrm{in}})}$.
+
+Part~(3) comes from integrating~\eqref{eq:transport} around $\Gamma$. In part~(4), Banach--Alaoglu and weak-$*$ continuity of~\eqref{eq:weak-eq}--\eqref{eq:weak-ub} give weak-$*$ compactness of $\Piso$. For~\eqref{eq:channel-ceiling}, Fubini's theorem ensures that for almost every $x \in (x_1, x_2)$, $\tau_{d,x}(x,\cdot)$ and $\partial_x(BM_{xx})(x,\cdot)$ lie in $L^1(-W_0, W_0)$ while $(BM_{xy})(x,\cdot)$ is absolutely continuous on $[-W_0, W_0]$. Integrating $\partial_y(BM_{xy}) \ge -\tau_{d,x} - \partial_x(BM_{xx})$ with $M_{xy}(-W_0) > 0 > M_{xy}(W_0)$ completes the proof.
+\end{proof}
+
+\subsection{\texorpdfstring{Theorem~\ref{thm:socp}: Conic Farkas--SOCP Duality, Discrete Outer Bounds, and Hypercube Error Bounds}{Theorem 3: Conic Farkas-SOCP Duality, Discrete Outer Bounds, and Hypercube Error Bounds}}
+
+Let $V_h = \operatorname{span}\{N_1, \dots, N_P\}$ be a nonnegative partition-of-unity trial space ($N_\alpha \ge 0$, $\sum_\alpha N_\alpha = 1$) representing $B_h = \sum_\alpha b_\alpha N_\alpha$ with $\bb \in [B_{\min}, B_{\max}]^P$. On the native $2\,\mathrm{km}$ observation grid, we use two nested discrete families: (i) bilinear $Q_1$ finite-element meshes at spacings $h \in \{24, 16, 12, 8\}\,\mathrm{km}$ ($V_{24} \subset V_{12} \subset V_{\mathrm{pixel}}$ and $V_{16} \subset V_8 \subset V_{\mathrm{pixel}}$), and (ii) the unconstrained native-grid pixel space $V_{\mathrm{pixel}}$ ($P = 1{,}456$--$2{,}065$, one independent variable $B_p \in [B_{\min}, B_{\max}]$ per active $2\,\mathrm{km}$ pixel with no spatial smoothing; $V_{\mathrm{pixel}}$ encloses every sampled $Q_1$ field on the $2\,\mathrm{km}$ grid, though not sub-pixel continuum variation or quadrature error). Given smooth compactly supported test bumps $\{\varphi_i\}_{i=1}^{m_{\mathrm{eq}}}$ and $\{\psi_j\}_{j=1}^{m_{\mathrm{ub}}}$ ($\psi_j \ge 0$), assemble
+\[
+  (\bA_{\mathrm{eq}})_{i\alpha} = \iint N_\alpha(\bM:\nabla(\varphi_i\bu^\perp))\,dA, \qquad (\br_{\mathrm{eq}})_i = \iint \varphi_i(\bu^\perp\cdot\btau_d)\,dA,
+\]
+and analogously $(\bA_{\mathrm{ub}})_{j\alpha} = \iint N_\alpha(\bM:\nabla(\psi_j\bu))\,dA$, $(\br_{\mathrm{ub}})_j = \iint \psi_j(\bu\cdot\btau_d)\,dA$.
+
+Let $\bSigma_{\mathrm{eq}}$ and $\bSigma_{\mathrm{ub}}$ be the block residual covariances with diagonal standard-deviation matrices $\bD_{\mathrm{eq}} = \diag(\boldsymbol{\sigma}_{\mathrm{eq}})$, $\bD_{\mathrm{ub}} = \diag(\boldsymbol{\sigma}_{\mathrm{ub}})$ and spectral correlation whiteners $\bW_{\mathrm{eq}} \in \R^{k_{\mathrm{eq}}\times m_{\mathrm{eq}}}$, $\bW_{\mathrm{ub}} \in \R^{k_{\mathrm{ub}}\times m_{\mathrm{ub}}}$ keeping correlation eigenvalues above $10^{-3}\lambda_{\max}$. Set $\bM_{\mathrm{eq}} := \bW_{\mathrm{eq}}\bD_{\mathrm{eq}}^{-1}$ and $\bM_{\mathrm{ub}} := \bW_{\mathrm{ub}}\bD_{\mathrm{ub}}^{-1}$.
+
+\begin{theorem}[Conic Duality, Patch Bounds, and Hypercube Variance Bound]\label{thm:socp}
+\leavevmode
+\begin{enumerate}
+  \item \emph{(Strong Conic Duality)} Define the convex nonnegative-excess Mahalanobis discrepancy
+  \begin{equation}\label{eq:socp-primal}
+    \chi_{\min} \;:=\; \min_{\substack{\bb \in [B_{\min}, B_{\max}]^P,\;\mathbf{e}_+ \ge \mathbf{0} \\ \bA_{\mathrm{ub}}\bb - \br_{\mathrm{ub}} \le \mathbf{e}_+}} \Big(\|\bM_{\mathrm{eq}}(\bA_{\mathrm{eq}}\bb - \br_{\mathrm{eq}})\|_2^2 + \|\bM_{\mathrm{ub}}\mathbf{e}_+\|_2^2\Big)^{1/2}.
+  \end{equation}
+  Problem~\eqref{eq:socp-primal} obeys strong conic duality with exact Farkas--SOCP dual
+  \begin{equation}\label{eq:socp-dual}
+    \chi_{\min} \;=\; \sup_{\substack{\|\bz_{\mathrm{eq}}\|_2^2 + \|\bz_{\mathrm{ub}}\|_2^2 \le 1 \\ \mathbf{0} \le \by_{\mathrm{ub}} \le \bM_{\mathrm{ub}}^\top \bz_{\mathrm{ub}}}} \left[\sum_{\alpha=1}^P \min(B_{\min}g_\alpha, B_{\max}g_\alpha) - \by_{\mathrm{eq}}^\top\br_{\mathrm{eq}} - \by_{\mathrm{ub}}^\top\br_{\mathrm{ub}}\right],
+  \end{equation}
+  where $\by_{\mathrm{eq}} := \bM_{\mathrm{eq}}^\top\bz_{\mathrm{eq}}$ and $\bg := \bA_{\mathrm{eq}}^\top\by_{\mathrm{eq}} + \bA_{\mathrm{ub}}^\top\by_{\mathrm{ub}}$. Restricting~\eqref{eq:socp-primal} to $\mathbf{e}_+ \ge \max(\bA_{\mathrm{ub}}\bb - \br_{\mathrm{ub}}, \mathbf{0})$ prevents negative entries of $\bA_{\mathrm{ub}}\bb - \br_{\mathrm{ub}}$ from cancelling positive violations through $\bSigma_{\mathrm{ub}}$. Any dual maximizer $(\by_{\mathrm{eq}}^*, \by_{\mathrm{ub}}^*)$ with $\by_{\mathrm{ub}}^* \ge \mathbf{0}$ defines $(\Phi^*, \Psi^*) = (\sum_i y_{\mathrm{eq},i}^*\varphi_i, \sum_j y_{\mathrm{ub},j}^*\psi_j)$ ($\Psi^* \ge 0$), a global weak-form infeasibility witness on the tested support (not a pointwise violation on $\supp\Phi^* \cup \supp\Psi^*$). The diagonally scaled $\ell_\infty$ LP statistic is
+  \[
+    Z_{L_\infty} \;:=\; \min_{\bb \in [B_{\min}, B_{\max}]^P} \max\!\left(\max_{1\le i\le m_{\mathrm{eq}}}\frac{|(\bA_{\mathrm{eq}}\bb - \br_{\mathrm{eq}})_i|}{\sigma_{\mathrm{eq},i}},\; \max_{1\le j\le m_{\mathrm{ub}}}\frac{\max((\bA_{\mathrm{ub}}\bb - \br_{\mathrm{ub}})_j, 0)}{\sigma_{\mathrm{ub},j}}\right).
+  \]
+  \item \emph{(Element-Patch Error Bound)} Let $\mathcal{T}_h(\supp\varphi_i)$ be the union of mesh elements meeting $\supp\varphi_i$. For any $B^* \in W^{p,\infty}(\mathcal{T}_h(\supp\varphi_i))$ ($p = 1$ piecewise constant, $p = 2$ bilinear $Q_1$) with interpolant $B_h = \Pi_h B^* \in V_h$,
+  \begin{equation}\label{eq:fe-patch}
+    \left|\iint_\Omega (B^* - B_h)(\bM:\nabla(\varphi_i\bu^\perp))\,dA\right| \;\le\; C h^p \|D^p B^*\|_{L^\infty(\mathcal{T}_h(\supp\varphi_i))}\iint_{\supp\varphi_i}|\bM:\nabla(\varphi_i\bu^\perp)|\,dA.
+  \end{equation}
+  Nested inclusion $V_{24} \subset V_{12} \subset V_{\mathrm{pixel}}$ and $V_{16} \subset V_8 \subset V_{\mathrm{pixel}}$ forces $\chi_{\min}^{\mathrm{pixel}} \le \chi_{\min}^{Q_1}$ and $Z_{L_\infty}^{\mathrm{pixel}} \le Z_{L_\infty}^{Q_1}$.
+  \item \emph{(1-Pixel Discrete-IBP Halo)} On a uniform Cartesian grid with interior central differences $(D_x, D_y)$ obeying $D_x^\top = -D_x$ and $D_y^\top = -D_y$ on compactly supported fields, summing the discrete right-hand side $\langle B, M_{xx}D_x w_x + M_{xy}D_y w_x\rangle$ over the 1-pixel dilated halo where $(D_x\bw, D_y\bw) \neq \mathbf{0}$ guarantees exact algebraic discrete integration by parts for all $(B, \bM)$ (reaching $\sim 10^{-16}$ relative error in double precision).
+  \item \emph{(Hypercube Variance Bound, Profile-$c$ Test, Stochastic Dominance, and Relaxed Power Sets)} Under random observational perturbations $(\delta\bu, \delta H, \delta s)$, residual error $\delta e_k(\bb) = (\delta\bA_k)\bb - \delta r_k$ has variance $\sigma_k^2(\bb)$ quadratic and convex in $\bb \in [B_{\mathrm{lo}}, B_{\mathrm{cap}}]^P$. Writing $\bb = \bar{B}\mathbf{1} + \boldsymbol{\Delta}$ with $\bar{B} := \frac{1}{2}(B_{\mathrm{lo}}+B_{\mathrm{cap}})$ and $|\Delta_\alpha| \le \delta_B := \frac{1}{2}(B_{\mathrm{cap}}-B_{\mathrm{lo}})$, the $L^2$-seminorm triangle inequality yields the conservative marginal standard-deviation bound valid for every $\bb \in [B_{\mathrm{lo}}, B_{\mathrm{cap}}]^P$:
+  \begin{subequations}
+  \begin{equation}\label{eq:hypercube}
+    \sigma_k(\bb) \;\le\; \sigma_{\mathrm{hyper},k}(B_{\mathrm{lo}}, B_{\mathrm{cap}}) \;:=\; \sigma_k(\bar{B}\mathbf{1}) + \delta_B \sum_{\alpha=1}^P \sd\!\big((\delta\bA_k)_\alpha\big).
+  \end{equation}
+  Given known population bounds $\sigma_{\mathrm{hyper},k}$ and centered Gaussian marginal errors, substituting $\sigma_{\mathrm{hyper},k}$ into $Z_{L_\infty}$ yields the exact population union bound $p_{\mathrm{Bonf}}(Z_{\mathrm{hyper}}) := \min(1, (2m_{\mathrm{eq}}+m_{\mathrm{ub}})\bar\Phi(Z_{\mathrm{hyper}}))$ uniformly over $[B_{\mathrm{lo}}, B_{\mathrm{cap}}]^P$, where $\bar\Phi(z) = \frac{1}{2}\erfc(z/\sqrt{2})$. For uniform stiffness ($P = 1$, $B \equiv c \in [B_{\min}, B_{\max}]$), partitioning $[B_{\min}, B_{\max}]$ into contiguous intervals $\{[c_r, c_{r+1}]\}_{r=1}^M$, taking the 1D endpoint maximum $\sigma_{\mathrm{env},k}^{(r)} = \max(\sigma_k(c_r\mathbf{1}), \sigma_k(c_{r+1}\mathbf{1}))$ on each interval to compute $Z_r$, and setting $Z_{\mathrm{unif,prof}} := \min_{1\le r\le M} Z_r$ satisfies $Z_{\mathrm{unif,prof}} \le Z_{r^*}$ for whichever interval $r^*$ holds the true $c^*$. The population intersection--union bound $p_{\mathrm{Bonf}}(Z_{\mathrm{unif,prof}})$ therefore incurs no multiplicity penalty across sub-intervals. At any true feasible $\bb^*$ under a matching noise law, both~\eqref{eq:socp-primal} and the equality-only problem $\chi^2_{\min,\mathrm{eq,only}} := \min_{\bb \in [B_{\min},B_{\max}]^P}\|\bM_{\mathrm{eq}}(\bA_{\mathrm{eq}}\bb-\br_{\mathrm{eq}})\|_2^2$ are stochastically dominated by $\chi^2_{\mathrm{null,full}}(\bb^*) := \|\bM_{\mathrm{eq}}\delta\mathbf{e}_{\mathrm{eq}}(\bb^*)\|_2^2 + \|\bM_{\mathrm{ub}}\max(\delta\mathbf{e}_{\mathrm{ub}}(\bb^*),\mathbf{0})\|_2^2$ and $\chi^2_{\mathrm{null,eq}}(\bb^*) := \|\bM_{\mathrm{eq}}\delta\mathbf{e}_{\mathrm{eq}}(\bb^*)\|_2^2$. Finally, because the noiseless feasible set is empty on noisy data, all Lemma-0 power-budget intervals are computed over the relaxed convex set
+  \begin{equation}\label{eq:relaxed-set}
+    \mathcal{P}_{\mathrm{iso},h}(\tau) \;:=\; \Big\{\bb \in [B_{\min}, B_{\max}]^P : \|\bM_{\mathrm{eq}}(\bA_{\mathrm{eq}}\bb - \br_{\mathrm{eq}})\|_2^2 \le \tau,\;\; (\bA_{\mathrm{ub}}\bb - \br_{\mathrm{ub}})_j \le 2.5\,\sigma_{\mathrm{ub},j}\;\;\forall j\Big\},
+  \end{equation}
+  \end{subequations}
+  with basin weight $\psi(\mathbf{x}) := \sum_{j=1}^{m_{\mathrm{ub}}}\psi_j(\mathbf{x})$ and fixed $\tau$ across nested spaces, preserving nested interval inclusion.
+\end{enumerate}
+\end{theorem}
+
+\needspace{7\baselineskip}
+\begin{remark}[Working-Model Plug-In Scores vs.\ Exact Population Theorem]\label{rem:plugin}
+In Theorem~\ref{thm:socp}(4),~\eqref{eq:hypercube} and $p_{\mathrm{Bonf}}$ assume known population scales $\sigma_k$ and Gaussian marginals. In Sections~\ref{sec:amundsen}--\ref{sec:multiepoch} we plug in sample standard deviations from $N_{\mathrm{MC}}$ Monte Carlo draws around $(\bu_{\mathrm{obs}}, H_{\mathrm{obs}}, s_{\mathrm{obs}})$. Each $p_{\mathrm{Bonf}}$ reported below is a \emph{working-model Gaussian plug-in sensitivity score} without a finite-sample Type-I guarantee: even under independent Gaussian errors, $N_{\mathrm{MC}} = 2{,}000$ leaves $t_{1999}$ with $\sim 1.6\%$ scale scatter, and nonlinear draws around observed data need separate study.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:socp}]
+In part~(1), rewrite~\eqref{eq:socp-primal} as $\min\{t : \|(\bM_{\mathrm{eq}}(\bA_{\mathrm{eq}}\bb-\br_{\mathrm{eq}}),\, \bM_{\mathrm{ub}}\mathbf{e}_+)\|_2 \le t,\, \bb \in [B_{\min}, B_{\max}]^P,\, \mathbf{e}_+ \ge \mathbf{0},\, \bA_{\mathrm{ub}}\bb-\br_{\mathrm{ub}} \le \mathbf{e}_+\}$. Slater's condition holds for any interior $\bb \in (B_{\min}, B_{\max})^P$, any $\mathbf{e}_+ > \max(\bA_{\mathrm{ub}}\bb-\br_{\mathrm{ub}}, \mathbf{0})$, and large $t$. Introducing dual norm variables $(\bz_{\mathrm{eq}}, \bz_{\mathrm{ub}})$ with $\|\bz_{\mathrm{eq}}\|_2^2 + \|\bz_{\mathrm{ub}}\|_2^2 \le 1$ and multiplier $\by_{\mathrm{ub}} \ge \mathbf{0}$ yields the Lagrangian $\mathcal{L} = \bz_{\mathrm{eq}}^\top\bM_{\mathrm{eq}}(\bA_{\mathrm{eq}}\bb-\br_{\mathrm{eq}}) + (\bM_{\mathrm{ub}}^\top\bz_{\mathrm{ub}} - \by_{\mathrm{ub}})^\top\mathbf{e}_+ + \by_{\mathrm{ub}}^\top(\bA_{\mathrm{ub}}\bb-\br_{\mathrm{ub}})$. Minimizing over $\mathbf{e}_+ \ge \mathbf{0}$ forces $\by_{\mathrm{ub}} \le \bM_{\mathrm{ub}}^\top\bz_{\mathrm{ub}}$, and minimizing $\bg^\top\bb$ over $[B_{\min}, B_{\max}]^P$ yields~\eqref{eq:socp-dual} with zero duality gap.
+
+Parts~(2) and~(3) follow from Bramble--Hilbert interpolation on $\mathcal{T}_h(\supp\varphi_i)$ and adjointness of central differences on the dilated halo. In part~(4), $\sd(X) = \|X - \mathbb{E}X\|_{L^2}$ is a seminorm and $\delta e_k(\bb) = \delta e_k(\bar{B}\mathbf{1}) + \sum_\alpha \Delta_\alpha(\delta\bA_k)_\alpha$, so the triangle inequality proves~\eqref{eq:hypercube} both in population and on finite Monte Carlo samples. For $P=1$, convexity of $\sigma_k^2(c\mathbf{1})$ on $[c_r, c_{r+1}]$ yields $\sigma_k(c\mathbf{1}) \le \sigma_{\mathrm{env},k}^{(r)}$, so $Z_{\mathrm{unif,prof}} \le Z_{r^*}$ for the interval containing $c^*$ without multiplicity penalty across $r$. Evaluating the objectives at $\bb = \bb^*$ and $\mathbf{e}_+ = \max(\delta\mathbf{e}_{\mathrm{ub}}(\bb^*), \mathbf{0})$ proves stochastic dominance. Nested interval inclusion follows directly from $V_{2h} \subset V_h \subset V_{\mathrm{pixel}}$ at fixed $\tau$.
+\end{proof}
+
+\subsection{\texorpdfstring{Theorem~\ref{thm:multiepoch}: Two-Epoch Linear Sliding-Exponent Elimination}{Theorem 4: Two-Epoch Linear Sliding-Exponent Elimination}}
+
+Consider two epochs $t_1 < t_2$ observing $(\bu_1, H_1, s_1)$ and $(\bu_2, H_2, s_2)$ under SSA with power-law basal sliding $\btau_{b,r} = \beta_r^2(x,y)|\bu_r|^{1/m - 1}\bu_r$ for fixed $m \in [1, \infty]$ ($m = \infty$ being plastic Coulomb $|\btau_{b,r}| = \tau_{y,r}$).
+
+\begin{theorem}[Linear Weak-Form Multi-Epoch Elimination of $\beta^2(x,y)$]\label{thm:multiepoch}
+Take any compactly supported Lipschitz test function $\chi \in W_c^{1,\infty}(\Omega_{+,1}\cap\Omega_{+,2})$ bounded away from stagnation in both epochs. For fixed $m \in [1, \infty]$, set $\bw_r^{(m)} := \chi\,|\bu_r|^{-1-1/m}\bu_r \in W_c^{1,\infty}(\Omega_{+,1}\cap\Omega_{+,2};\R^2)$.
+\begin{subequations}
+\begin{enumerate}
+  \item \emph{(Stationary Bed Roughness $\beta_2^2 \equiv \beta_1^2$)} Eliminating $\beta^2(x,y)$ produces a linear weak equality requiring no derivatives of $(B_1, B_2)$ and no second derivatives of $(\bu_1, \bu_2)$:
+  \begin{equation}\label{eq:multi-eq}
+    \iint_\Omega B_2(\bM_2:\nabla\bw_2^{(m)})\,dA - \iint_\Omega B_1(\bM_1:\nabla\bw_1^{(m)})\,dA \;=\; \iint_\Omega \chi\!\left(\frac{\btau_{d,2}\cdot\hu_2}{|\bu_2|^{1/m}} - \frac{\btau_{d,1}\cdot\hu_1}{|\bu_1|^{1/m}}\right) dA.
+  \end{equation}
+  \item \emph{(Subglacial Lubrication $\beta_2^2 \le \beta_1^2$)} Under arbitrary non-increasing bed friction resistance $\beta_2^2(x,y) \le \beta_1^2(x,y)$, every $\chi \ge 0$ satisfies the one-sided linear inequality
+  \begin{equation}\label{eq:multi-lub}
+    \iint_\Omega B_1(\bM_1:\nabla\bw_1^{(m)})\,dA - \iint_\Omega B_2(\bM_2:\nabla\bw_2^{(m)})\,dA \;\le\; \iint_\Omega \chi\!\left(\frac{\btau_{d,1}\cdot\hu_1}{|\bu_1|^{1/m}} - \frac{\btau_{d,2}\cdot\hu_2}{|\bu_2|^{1/m}}\right) dA.
+  \end{equation}
+  \item \emph{(Convexity and Non-Degeneracy)} Pairing~\eqref{eq:multi-eq} or~\eqref{eq:multi-lub} with single-epoch constraints~\eqref{eq:weak-eq}--\eqref{eq:weak-ub} and either stationary stiffness ($B_2 = B_1$) or progressive softening ($B_{\min} \le B_2 \le B_1 \le B_{\max}$) yields a globally convex LP/SOCP at each $m$. Steady straight-channel gauge modes shrink whenever $\bM_2:\nabla\bw_2^{(m)} - \bM_1:\nabla\bw_1^{(m)}$ does not vanish on the single-epoch kernel, though degenerate speedups exist: uniform scaling $\bu_2 = \lambda\bu_1$ at $m = n$ makes the difference operator vanish (preserving homogeneous modes while making~\eqref{eq:multi-eq} infeasible if its right-hand side is nonzero under fixed geometry, or preserving blindness if thickness/slope changes scale $\bM_2$ and $\btau_{d,2}$ by $\lambda^{1/m}$). Likewise,~\eqref{eq:multi-lub} is not universally blind: with weak membrane stresses and accelerating flow ($|\bu_2| > |\bu_1|$) obeying $1 < \tau_{d,2}/\tau_{d,1} < |\bu_2/\bu_1|^{1/m}$,~\eqref{eq:multi-lub} can exclude large $m$ while admitting small $m$, whereas $\tau_{d,2} \le \tau_{d,1}$ admits every $m \in [1, \infty]$.
+\end{enumerate}
+\end{subequations}
+\end{theorem}
+
+\begin{proof}
+From $\btau_{b,r}\cdot\hu_r = \beta_r^2|\bu_r|^{1/m}$, divide by $|\bu_r|^{1/m}$ to write $\beta_r^2 = |\bu_r|^{-1-1/m}(\btau_{b,r}\cdot\bu_r)$. Test $\beta_2^2 - \beta_1^2 = 0$ (or $\le 0$ with $\chi \ge 0$) against $\chi$, substitute~\eqref{eq:ssa}, and integrate by parts to obtain~\eqref{eq:multi-eq} and~\eqref{eq:multi-lub}.
+\end{proof}
+
+\subsection{\texorpdfstring{Theorem~\ref{thm:bp}: 3D Blatter--Pattyn Vertical-Shear Perturbation Bounds}{Theorem 5: 3D Blatter-Pattyn Vertical-Shear Perturbation Bounds}}
+
+In 3D Blatter--Pattyn mechanics, $\bu(x,y,z) = \bu_b(x,y) + \tilde{\bu}_{\mathrm{def}}(x,y,z)$ with surface velocity $\bu_s = \bu_b + \bu_{\mathrm{def}}$, deformation fraction $\rho_{\mathrm{def}} := |\bu_{\mathrm{def}}|/|\bu_s| < 1$, and angle $\theta_{\mathrm{def}} := \angle(\bu_s, \bu_{\mathrm{def}})$. At leading Shallow Ice Approximation (SIA) order, integrating $\partial_z\bu = 2A_{\mathrm{eff}}(\rho_i g|\nabla s|)^n(s-z)^n\hat{\btau}_d$ from bed $b$ to surface $s$ gives
+\begin{equation}\label{eq:sia}
+  \bu_{\mathrm{def}} \;=\; \frac{2A_{\mathrm{eff}}}{n+1}(\rho_i g|\nabla s|)^n H^{n+1}\hat{\btau}_d \;=\; \frac{2A_{\mathrm{eff}}}{n+1}(\rho_i g|\nabla s|)^{n-1}H^n\btau_d,
+\end{equation}
+and depth-averaged deformation $\bar{\bu} - \bu_b = \frac{n+1}{n+2}\bu_{\mathrm{def}}$.
+
+\begin{theorem}[3D Blatter--Pattyn Transverse Leakage and Depth-Local Softening]\label{thm:bp}
+Write $\mathbf{a}\times\mathbf{b} := a_x b_y - a_y b_x$ and assume isotropic sliding collinear with basal velocity, $\btau_b = \gamma\bu_b$ ($\gamma \ge 0$), under 3D Blatter--Pattyn viscosity $\eta_{\mathrm{3D}}(z) = \frac{1}{2}B(z)\big(\dot\varepsilon_{e,\mathrm{hor}}^2(z) + \frac{1}{4}|\partial_z\bu(z)|^2\big)^{(1-n)/(2n)}$.
+\begin{subequations}
+\begin{enumerate}
+  \item \emph{(Transverse Leakage Identity and Bound)} Whenever $|\bu_s| > 0$, $|\btau_b| > 0$, and $\rho_{\mathrm{def}} < 1$, projecting $\btau_b$ onto $\bu_s^\perp$ gives $\bu_s^\perp\cdot\btau_b = \bu_{\mathrm{def}}^\perp\cdot\btau_b = -\gamma(\bu_b\times\bu_{\mathrm{def}})$, obeying
+  \begin{equation}\label{eq:bp-leak}
+  \begin{aligned}
+    \frac{|\bu_s^\perp\cdot\btau_b|}{|\bu_s|\,|\btau_b|} &= \frac{\rho_{\mathrm{def}}|\sin\theta_{\mathrm{def}}|}{\sqrt{1 + \rho_{\mathrm{def}}^2 - 2\rho_{\mathrm{def}}\cos\theta_{\mathrm{def}}}} \\
+    &= \rho_{\mathrm{def}}\big|\sin\angle(\bu_b,\bu_{\mathrm{def}})\big| \le \min\!\left(\rho_{\mathrm{def}},\; \frac{\rho_{\mathrm{def}}}{1-\rho_{\mathrm{def}}}|\sin\theta_{\mathrm{def}}|\right).
+  \end{aligned}
+  \end{equation}
+  \item \emph{(Depth-Local Vertical-Shear Softening for $n > 1$)} At any depth $z$ with $\dot\varepsilon_{e,\mathrm{hor}}(z) > 0$,
+  \begin{equation}\label{eq:bp-soft}
+    \frac{\eta_{\mathrm{3D}}(z)}{\eta_{\mathrm{SSA,loc}}(z)} \;=\; \left(1 + \frac{|\partial_z\bu(z)|^2}{4\,\dot\varepsilon_{e,\mathrm{hor}}^2(z)}\right)^{\frac{1-n}{2n}} \;\in\; (0, 1].
+  \end{equation}
+\end{enumerate}
+\end{subequations}
+\end{theorem}
+
+\begin{proof}
+Substituting $\bu_b = \bu_s - \bu_{\mathrm{def}}$ gives $|\bu_b| = |\bu_s|\sqrt{1+\rho_{\mathrm{def}}^2-2\rho_{\mathrm{def}}\cos\theta_{\mathrm{def}}} \ge (1-\rho_{\mathrm{def}})|\bu_s| > 0$ and $|\bu_s^\perp\cdot\bu_b| = |\bu_s^\perp\cdot\bu_{\mathrm{def}}| = \rho_{\mathrm{def}}|\bu_s|^2|\sin\theta_{\mathrm{def}}|$, proving~\eqref{eq:bp-leak}. Because $(1-n)/(2n) < 0$ for $n > 1$,~\eqref{eq:bp-soft} follows directly.
+\end{proof}
+
+Because $\eta_{\mathrm{3D}}/\eta_{\mathrm{SSA,loc}} \le 1$, vertical shear softens effective viscosity in the same direction as ice damage. Separating vertical shear from actual ice damage therefore requires evaluating $|\partial_z\bu|/(2\dot\varepsilon_{e,\mathrm{hor}})$ on real ice streams and testing intact cold ice under 3D vertical shear (Section~\ref{sec:bp-stress}).
+
+\FloatBarrier
+\section{Numerical Verification and 3D Stress-Balance Tests}\label{sec:verify}
+
+\subsection{Machine-Precision Checks and Independent Clean-Room Replication}
+
+Every theorem was implemented in two independent codebases: a primary solver using $C^2$ Wendland test bumps ($R = 10\,\mathrm{km}$ on the $2\,\mathrm{km}$ grid; $R = 22$--$40\,\mathrm{km}$ on the $10\,\mathrm{km}$ grid) and an independent clean-room verifier. The clean-room verifier replicates all offline theorem identities directly (discrete-IBP halo, Theorem~\ref{thm:multiepoch} elimination and lubrication, Theorem~\ref{thm:bp}(1)) and conducts independent structural sensitivity checks using raised-cosine $\cos^4$ bumps, a joint-covariance signed-slack Mahalanobis objective, and an $\ell_\infty$ LP feasible set (distinct from~\eqref{eq:socp-primal} and~\eqref{eq:relaxed-set}).
+
+All algebraic identities held to machine or solver precision (Appendix~\ref{app:verify}). For straight-channel gauge twins (Theorem~\ref{thm:gauge}(2)), uniform cold $B_1$ and $50\%$-softened shear margins $B_2(y)$ gave relative transverse weak residuals of $4.40\times 10^{-20}$ and $4.14\times 10^{-20}$. Expanding the summation footprint by one pixel (Theorem~\ref{thm:socp}(3)) reduced discrete-IBP error on curved manufactured SSA fields from $4.30\times 10^{-4}$ to $2.36\times 10^{-16}$ in the primary solver and from $1.03\times 10^{-3}$ to $0.00$ in the clean-room verifier. Live Amundsen SOCPs matched~\eqref{eq:socp-primal} and~\eqref{eq:socp-dual} to relative duality gaps of $9.91\times 10^{-12}$ (Pine Island uniform), $1.03\times 10^{-11}$ (Pine Island $Q_1$ $16\,\mathrm{km}$ $-20^\circ\mathrm{C}$), $4.94\times 10^{-11}$ (Thwaites uniform), and $5.94\times 10^{-11}$ (Thwaites $Q_1$ $16\,\mathrm{km}$ $-20^\circ\mathrm{C}$).
+
+Uniform-$B$ operators matched across $24, 16, 12, 8,$ and $2\,\mathrm{km}$ pixel spaces to $5.44\times 10^{-16}$ on Thwaites and $4.82\times 10^{-16}$ on Pine Island. Equation~\eqref{eq:multi-eq} held to $2.8\times 10^{-17}$ ($m=1$), $2.5\times 10^{-16}$ ($m=3$), and $5.6\times 10^{-15}$ ($m=\infty$), with lubrication margins $+0.850$, $+0.875$, and $+0.911$ in~\eqref{eq:multi-lub}. Across two separate BLAS/LAPACK hosts, the HiGHS LPs agreed to $0.000$. In $15$ correlated-noise isotropic SSA runs ($8\,\mathrm{m\,yr^{-1}}$ velocity, $20\,\mathrm{m}$ thickness, $1.5\times 10^{-4}$ slope), we saw $0/15$ false positives ($95\%$ Clopper--Pearson CI $[0.0\%, 21.8\%]$, median $Z = 0.525$, $\max Z = 1.236$).
+
+\subsection{Prescribed-Field 16-Layer 3D Stress-Balance Stress Tests}\label{sec:bp-stress}
+
+To measure how $Z_{\mathrm{free}}$ and intact cold-ice $Z(-20^\circ\mathrm{C})$ respond to 3D vertical shear~\eqref{eq:bp-soft} versus oblique basal drag, we built a prescribed-field 16-layer 3D Blatter--Pattyn stress-balance test with a quartic SIA vertical-shear profile ($\theta_{\mathrm{def}} = 20^\circ$, spatially varying intact cold stiffness $B_{\mathrm{true}}(y) = 0.760(1 + 0.12\cos(\pi y/60\,\mathrm{km})) \in [0.668, 0.851]\,\mathrm{MPa\,yr}^{1/3} > B(-20^\circ\mathrm{C}) = 0.642$) spanning $\rho_{\mathrm{def}} \in [0.5\%, 50\%]$, contrasted against plug-flow oblique basal drag at deflection $\alpha \in [5^\circ, 25^\circ]$. Two explicit limits apply to this test: driving stress is set from $\btau_d = \btau_b - \nabla\cdot\bN_{\mathrm{3D}}$ without enforcing $\nabla\times(\btau_d/H) = 0$ from a scalar surface $s(x,y)$, and a prescribed 3D vertical-shear profile is integrated rather than solving the coupled 3D elliptic Stokes/Blatter--Pattyn PDE from boundary conditions. Residual noise scales were calibrated on $150$ draws and scored on $100$ disjoint evaluation trials per row (Table~\ref{tab:bp} and Figure~\ref{fig:bp}).
+
+\begin{table}[t]
+\centering
+\caption{Disjoint-calibration ($150$ cal.\ / $100$ eval.\ trials) prescribed-field 16-layer 3D Blatter--Pattyn stress-balance tests of Theorem~\ref{thm:bp}, with exact binomial $95\%$ Clopper--Pearson CIs.}
+\label{tab:bp}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r r l r l r l}
+\toprule
+\textbf{Prescribed-Field Configuration} & $\rho_{\mathrm{def}}$ & $\alpha$ & \textbf{Leakage / Meas.\ Ratio} & \textbf{Med $Z_{\mathrm{free}}$} & \textbf{Rate $Z_{\mathrm{free}}>4$} & \textbf{Med $Z(-20^\circ\mathrm{C})$} & \textbf{Rate $Z(-20^\circ\mathrm{C})>4$} \\
+\midrule
+Isotropic 3D shear ($\theta_{\mathrm{def}}=20^\circ$) & $0.5\%$ & $0^\circ$ & $0.001718$ (Thm~\ref{thm:bp}) & $1.18$ & $0\%$ $[0.0, 3.6]$ & $2.03$ & $1\%$ $[0.0, 5.4]$ \\
+Isotropic 3D shear ($\theta_{\mathrm{def}}=20^\circ$) & $2.0\%$ & $0^\circ$ & $0.006971$ (Thm~\ref{thm:bp}) & $1.00$ & $0\%$ $[0.0, 3.6]$ & $2.02$ & $0\%$ $[0.0, 3.6]$ \\
+Isotropic 3D shear ($\theta_{\mathrm{def}}=20^\circ$) & $5.0\%$ & $0^\circ$ & $0.017941$ (Thm~\ref{thm:bp}) & $0.80$ & $0\%$ $[0.0, 3.6]$ & $2.12$ & $0\%$ $[0.0, 3.6]$ \\
+Isotropic 3D shear ($\theta_{\mathrm{def}}=20^\circ$) & $10.0\%$ & $0^\circ$ & $0.037722$ (Thm~\ref{thm:bp}) & $0.75$ & $0\%$ $[0.0, 3.6]$ & $2.53$ & $0\%$ $[0.0, 3.6]$ \\
+Isotropic 3D shear ($\theta_{\mathrm{def}}=20^\circ$) & $15.0\%$ & $0^\circ$ & $0.059615$ (Thm~\ref{thm:bp}) & $0.91$ & $0\%$ $[0.0, 3.6]$ & $2.91$ & $1\%$ $[0.0, 5.4]$ \\
+Isotropic 3D shear ($\theta_{\mathrm{def}}=20^\circ$) & $30.0\%$ & $0^\circ$ & $0.141450$ (Thm~\ref{thm:bp}) & $1.91$ & $0\%$ $[0.0, 3.6]$ & $3.93$ & $40\%$ $[30.3, 50.3]$ \\
+Isotropic 3D shear (SIA breakdown) & $50.0\%$ & $0^\circ$ & $0.306991$ (Thm~\ref{thm:bp}) & $3.39$ & $0\%$ $[0.0, 3.6]$ & $5.27$ & $100\%$ $[96.4, 100.0]$ \\
+\midrule
+Plug flow + oblique drag ($f_{\mathrm{slide}}=0.99$) & $1.0\%$ & $5^\circ$ & $0.083716$ (Meas.) & $1.92$ & $0\%$ $[0.0, 3.6]$ & $2.50$ & $3\%$ $[0.6, 8.5]$ \\
+Plug flow + oblique drag ($f_{\mathrm{slide}}=0.99$) & $1.0\%$ & $10^\circ$ & $0.170247$ (Meas.) & $3.11$ & $3\%$ $[0.6, 8.5]$ & $3.65$ & $36\%$ $[26.6, 46.2]$ \\
+Plug flow + oblique drag ($f_{\mathrm{slide}}=0.99$) & $1.0\%$ & $15^\circ$ & $0.255483$ (Meas.) & $4.49$ & $\mathbf{96\%}$ $[90.1, 98.9]$ & $5.02$ & $100\%$ $[96.4, 100.0]$ \\
+Plug flow + oblique drag ($f_{\mathrm{slide}}=0.99$) & $1.0\%$ & $25^\circ$ & $0.419487$ (Meas.) & $7.41$ & $\mathbf{100\%}$ $[96.4, 100.0]$ & $8.29$ & $100\%$ $[96.4, 100.0]$ \\
+Plug flow + oblique drag ($f_{\mathrm{slide}}=0.97$) & $3.0\%$ & $20^\circ$ & $0.332080$ (Meas.) & $5.61$ & $\mathbf{100\%}$ $[96.4, 100.0]$ & $6.46$ & $100\%$ $[96.4, 100.0]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_blatter_pattyn_thm5.pdf}
+  \caption{Disjoint-calibration ($150$ cal.\ / $100$ eval.) 16-layer prescribed-field 3D stress-balance validation of Theorem~\ref{thm:bp}. \textbf{(a)}~Isotropic vertical shear yields $0/100$ $Z_{\mathrm{free}}$ false positives across $\rho_{\mathrm{def}} \le 50\%$ and $0$--$1/100$ $Z(-20^\circ\mathrm{C})$ exceedances up to $\rho_{\mathrm{def}} = 15\%$, well above real Amundsen $p_{90} \le 3.8\%$ (green band). \textbf{(b)}~Oblique basal form-drag at $\rho_{\mathrm{def}} = 1\%$ ($\alpha > 0$), compared against the $\alpha = 0^\circ$ isotropic control at $\rho_{\mathrm{def}} = 0.5\%$ (hollow markers), reaches $96\%$--$100\%$ detection on $Z_{\mathrm{free}}$ at $\alpha = 15^\circ$--$25^\circ$.}
+  \label{fig:bp}
+\end{figure}
+
+Every isotropic row matches~\eqref{eq:bp-leak} to 14--16 digits (for example, $0.141450323126$ at $\rho_{\mathrm{def}} = 30\%$ and $\theta_{\mathrm{def}} = 20^\circ$). Up to $\rho_{\mathrm{def}} = 15\%$, well above cold-ice SIA deformation ratios on Pine Island ($p_{90} = 0.47\%$) and Thwaites ($p_{90} = 3.80\%$), $Z_{\mathrm{free}}$ gives $0/100$ false positives ($[0.0\%, 3.6\%]$) and $Z(-20^\circ\mathrm{C})$ gives $0$--$1/100$ ($[0.0\%, 5.4\%]$). Severe shear ($\rho_{\mathrm{def}} = 30\%$--$50\%$) triggers $40\%$--$100\%$ intact-ice exceedances. Small oblique deflections ($5^\circ$--$10^\circ$) give low power on $Z_{\mathrm{free}}$ ($0\%$--$3\%$; $3\%$--$36\%$ on $Z(-20^\circ\mathrm{C})$), while $15^\circ$--$25^\circ$ deflections reach $96\%$--$100\%$ on $Z_{\mathrm{free}}$ and $100\%$ on $Z(-20^\circ\mathrm{C})$.
+
+Evaluating SIA-based surface-strain proxies for~\eqref{eq:bp-soft} on real Amundsen data (substituting surface horizontal strain rates and leading-order SIA shear from~\eqref{eq:sia}, not direct 3D measurements) shows negligible vertical-shear softening in active shear margins (top $25\%$ of $\dot\varepsilon_{e,\mathrm{hor}}$). At $-20^\circ\mathrm{C}$, the median proxy $\eta_{\mathrm{3D}}/\eta_{\mathrm{SSA,loc}}$ is $1.0000$ ($p_{10} = 0.9971$) in Pine Island shear margins and $0.9960$ ($p_{10} = 0.9770$; trunk $0.9854$) in Thwaites shear margins ($<0.4\%$ proxy softening). At warm $-5^\circ\mathrm{C}$, Pine Island margins stay at $0.9972$, while Thwaites margins drop to $0.8929$ (and $0.8006$ in the lower-strain trunk, where warm basal shear can contribute modest apparent softening).
+
+\FloatBarrier
+\section{High-Resolution Amundsen Sea Audit}\label{sec:amundsen}
+
+We audited the official $2\,\mathrm{km}$ Amundsen Sea dataset combining BedMachine Antarctica V4~\cite{Mor20}, REMA~\cite{How19}, and MEaSUREs InSAR V2 velocity and errors~\cite{Rig11,Rig17,Hoo26}. Every covariance matrix $(\bSigma_{\mathrm{eq}}, \bSigma_{\mathrm{ub}})$ and working-model null distribution came from $N_{\mathrm{MC}} = 2{,}000$ correlated Monte Carlo draws perturbing the observed satellite inputs ($d/N_{\mathrm{MC}} \le 0.147$; $N_{\mathrm{MC}} = 1{,}000$ on Amundsen floating shelves). Physical Cuffey--Paterson~\cite{Cuf10} stiffness benchmarks at $n = 3$ are $B(0^\circ\mathrm{C}) = 0.236$, $B(-10^\circ\mathrm{C}) = 0.449$, $B(-20^\circ\mathrm{C}) = 0.642$, and $B(-30^\circ\mathrm{C}) = 0.850\,\mathrm{MPa\,yr}^{1/3}$, with free damaged box $[0.047, 1.740]\,\mathrm{MPa\,yr}^{1/3}$.
+
+Per Remark~\ref{rem:plugin}, we separate two tiers of working-model plug-in sensitivity inference throughout this section, noting that finite-$N_{\mathrm{MC}} = 2{,}000$ sample covariances around observed inputs do not yield finite-sample guaranteed frequentist size bounds:
+\begin{enumerate}
+  \item \emph{Working-model Gaussian plug-in sensitivity scores with population-conservative structure:} the 50-interval 1D profile-$c$ score $Z_{\mathrm{unif,prof}}$ with Gaussian plug-in $p_{\mathrm{Bonf}}$ over $[0.047, 1.740]\,\mathrm{MPa\,yr}^{1/3}$ for $P=1$ uniform stiffness, and the triangle-inequality hypercube score $Z_{\mathrm{hyper}}$~\eqref{eq:hypercube} with Gaussian plug-in $p_{\mathrm{Bonf}} = \min(1, (2m_{\mathrm{eq}}+m_{\mathrm{ub}})\bar\Phi(Z_{\mathrm{hyper}}))$ for spatially varying $\bb \in [B_{\mathrm{lo}}, B_{\mathrm{cap}}]^P$. In the moderate tail, empirical $99\%$ look-elsewhere cutoffs $\mathrm{LE}_{99} = 4.04$ (Thwaites) and $3.92$ (Pine Island) match the Gaussian-Bonferroni $99\%$ cutoffs $4.08$ and $3.95$, though extreme tails ($Z \approx 5$--$6.6$) cannot be verified with $2{,}000$ draws and $\bM \propto \epsE^{-2/3}$ can fatten low-strain tails.
+  \item \emph{Fixed-reference and data-fitted plug-in checks:} Fixed-reference covariances in Table~\ref{tab:amundsen} ($B_{\mathrm{ref}} = 0.57\,\mathrm{MPa\,yr}^{1/3}$ for free/uniform, $B(-20^\circ\mathrm{C}) = 0.642$ for intact $-20^\circ\mathrm{C}$) and heterogeneous MC checks at the data-fitted $\hat{\bb}_{\mathrm{opt}}$ ($N_{\mathrm{MC}} = 2{,}000$ on $Q_1$ $8\,\mathrm{km}$; $500$ fresh draws on $2\,\mathrm{km}$ pixels). For every Mahalanobis check in Table~\ref{tab:amundsen}, we report both the full nonnegative-excess objective $(\chi^2_{\mathrm{full}}, p_{\mathrm{full}})$ and the separately solved equality-only SOCP $(\chi^2_{\mathrm{eq,only}}, p_{\mathrm{eq,only}})$.
+\end{enumerate}
+
+\subsection{Paired Floored vs.\ Raw Unfloored Amundsen Floating Ice-Shelf Control}
+
+On Amundsen floating shelves (floating fraction $> 0.99$, $|\bu| > 150\,\mathrm{m\,yr^{-1}}$, $73$ bumps, $146$ zero-drag equalities, $1{,}867$ active pixels, $\iint\psi\,dA = 3{,}277.5\,\mathrm{km}^2$), we compared the floored error model (BedMachine floor $25\,\mathrm{m}$, REMA floor $2.5\,\mathrm{m}$) directly against raw unfloored published observational errors:
+\begin{itemize}
+  \item \emph{Floored errors ($N_{\mathrm{MC}} = 1{,}000$):} Uniform $B$ gives plug-in $Z = 0.79$ ($p_{\mathrm{LE}} = 1.000$), $\chi^2_{\mathrm{full}} = \chi^2_{\mathrm{eq,only}} = 11.0$ vs.\ null median $144.6$ ($p = 1.000$), and 50-interval Gaussian plug-in profile $Z_{\mathrm{unif,prof}} = 1.27$ ($p_{\mathrm{Bonf}} = 1.000$). Refining through $Q_1$ $16\,\mathrm{km}$ ($P=89$: $Z_{\mathrm{free}} = 0.33$, $\chi^2 = 5.7$), $Q_1$ $8\,\mathrm{km}$ ($P=224$: $Z_{\mathrm{free}} = 0.24$, $\chi^2 = 3.2$), and $2\,\mathrm{km}$ pixels ($P=1{,}867$: $Z_{\mathrm{free}} = 0.00$, $Z(-20^\circ\mathrm{C}) = 2.00$, $p_{\mathrm{LE}} = 0.995$) produces zero flags.
+  \item \emph{Raw unfloored errors ($N_{\mathrm{MC}} = 1{,}000$):} Uniform $\chi^2$ triples to $31.5$ (plug-in $Z = 1.32$, $p_{\mathrm{LE}} = 1.000$, $p_{\mathrm{full}} = 1.000$; 50-interval profile $Z_{\mathrm{unif,prof}} = 1.87$, $p_{\mathrm{Bonf}} = 1.000$; independent $\cos^4$ check $\chi^2_{\mathrm{unif}} = 41.12$, $Z_{\mathrm{unif}} = 1.18$). Both $Q_1$ $16\,\mathrm{km}$ ($Z_{\mathrm{free}} = 0.51$, $\chi^2 = 15.7$) and $Q_1$ $8\,\mathrm{km}$ ($Z_{\mathrm{free}} = 0.31$, $\chi^2 = 9.1$; $Z(-20^\circ\mathrm{C}) = 3.17$, $p_{\mathrm{LE}} = 0.416$, $p_{\mathrm{full}} = 1.000$) pass cleanly.
+\end{itemize}
+The $25\,\mathrm{m}/2.5\,\mathrm{m}$ floors therefore represent roughly a $3\times$ variance margin on Amundsen shelves, and the zero-drag control passes with zero false positives under both floored and raw errors. (The three continental $10\,\mathrm{km}$ floating-shelf controls in Section~\ref{sec:continental} use the single floored continental error model.)
+
+\subsection{\texorpdfstring{Nested Bilinear $Q_1$ Convergence, Pixel-Space Outer Bounds, and Hypercube Calibration}{Nested Bilinear Q1 Convergence, Pixel-Space Outer Bounds, and Hypercube Calibration}}\label{sec:amundsen-nested}
+
+Table~\ref{tab:amundsen} and Figure~\ref{fig:amundsen} summarize the nested trial spaces $V_{24} \subset V_{12} \subset V_{\mathrm{pixel}}$ and $V_{16} \subset V_8 \subset V_{\mathrm{pixel}}$ at $n = 3$ ($N_{\mathrm{MC}} = 2{,}000$). To compare all five spaces at one shared threshold, we set $\tau_{\mathrm{common}} := \max(\mathrm{null}_{\mathrm{eq},99\%},\, 1.15\,\chi^2_{\mathrm{free,full}}(24\,\mathrm{km}) + 5)$.
+
+For Pine Island ($86$ bumps, $\iint\psi\,dA = 3{,}861.2\,\mathrm{km}^2$), the equality null has median $85.6$ and $99\%$ quantile $117.6$; the full null has median $202.3$ and $99\%$ quantile $301.2$. Every mesh is feasible at $\tau_{\mathrm{common}} = \tau_{\mathrm{cal}} = 117.6$.
+
+For Thwaites ($147$ bumps, $\iint\psi\,dA = 6{,}600.0\,\mathrm{km}^2$), the equality null has median $147.3$ and $99\%$ quantile $190.5$; the full null has median $311.5$ and $99\%$ quantile $423.0$. The coarse free-$Q_1$ grids ($24, 16, 12\,\mathrm{km}$) give $\chi^2_{\mathrm{free,full}} = 282.8, 245.2, 225.6 > 190.5$, reflecting unresolved sub-$12\,\mathrm{km}$ stiffness variation or sub-grid SSA mismatch, so $\tau_{\mathrm{common}} = 330.2$. Because $8\,\mathrm{km}$ $Q_1$ ($\chi^2_{\mathrm{free,eq,only}} = 163.6$) and $2\,\mathrm{km}$ pixel space ($13.2$) fall below $190.5$, Table~\ref{tab:amundsen} reports Thwaites budgets at both $\tau_{\mathrm{common}} = 330.2$ and $\tau_{\mathrm{cal}} = 190.5$.
+
+\begin{table}[t]
+\centering
+\caption{Nested bilinear $Q_1$-FE and unconstrained $2\,\mathrm{km}$ pixel-space audit on Thwaites and Pine Island Glaciers ($n = 3$, $N_{\mathrm{MC}} = 2{,}000$), with fixed-reference working-model plug-in scores and relaxed Lemma-0 power budgets~\eqref{eq:relaxed-set}.}
+\label{tab:amundsen}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l l l l}
+\toprule
+\shortstack[l]{\textbf{Basin \& Trial Space}\\($P$ degrees of freedom)} & \shortstack[l]{\textbf{Plug-In $Z_{\mathrm{free}}$}\\($p_{\mathrm{LE}}$, $\chi^2_{\mathrm{eq}}$)} & \shortstack[l]{\textbf{Plug-In $Z(-10^\circ\mathrm{C})$}\\($p_{\mathrm{LE}}$)} & \shortstack[l]{\textbf{Plug-In $Z(-20^\circ\mathrm{C})$ / Uniform Profile}\\($p_{\mathrm{LE}}$, $\chi^2_{\mathrm{full}}$ [$p$], $\chi^2_{\mathrm{eq}}$ [$p$])} & \shortstack[l]{\textbf{Relaxed Lemma-0 Budget}\\($\Pi_b/\Pi_d \mid \Pi_{\mathrm{visc}}/\Pi_d \mid \Pi_{\mathrm{flux}}/\Pi_d$)} \\
+\midrule
+Thwaites Uniform ($P=1$) & --- & --- & $Z_{\mathrm{unif}}=5.52$ ($0.0005$, $490.2$ [$0.0005$], $489.2$ [$0.0005$]) & --- \\
+ & & & 50-int prof.\ (Gauss.\ plug-in): $Z_{\mathrm{unif,prof}}=5.88$ ($p_{\mathrm{Bonf}}=8.80\times 10^{-7}$) & \\
+Thwaites $Q_1$ $24\,\mathrm{km}$ ($33$) & $3.56$ ($0.079$, $282.8$) & $6.00$ ($0.0005$) & $8.08$ ($0.0005$, $542.4$ [$0.0005$], $542.4$ [$0.0005$]) & $\tau=330.2$: $[89.1\%, 97.2\%] \mid [4.2\%, 8.3\%] \mid [-3.7\%, +4.7\%]$ \\
+Thwaites $Q_1$ $16\,\mathrm{km}$ ($63$) & $3.41$ ($0.134$, $245.2$) & $5.95$ ($0.0005$) & $8.06$ ($0.0005$, $524.4$ [$0.0005$], $524.4$ [$0.0005$]) & $\tau=330.2$: $[86.9\%, 100.0\%] \mid [3.5\%, 9.2\%] \mid [-7.0\%, +6.1\%]$ \\
+Thwaites $Q_1$ $12\,\mathrm{km}$ ($92$) & $3.32$ ($0.176$, $225.6$) & $5.69$ ($0.0005$) & $7.82$ ($0.0005$, $504.3$ [$0.0005$], $504.3$ [$0.0005$]) & $\tau=330.2$: $[85.7\%, 100.2\%] \mid [3.3\%, 9.7\%] \mid [-7.3\%, +7.4\%]$ \\
+Thwaites $Q_1$ $8\,\mathrm{km}$ ($186$) & $2.96$ ($0.461$, $163.6$) & $5.66$ ($0.0005$) & $7.52$ ($0.0005$, $470.9$ [$0.0010$], $470.8$ [$0.0005$]) & $\tau=330.2$: $[81.8\%, 104.1\%] \mid [2.7\%, 11.9\%] \mid [-12.2\%, +10.1\%]$ \\
+ & & & & $\tau_{\mathrm{cal}}=190.5$: $\mathbf{[87.8\%, 99.3\%]} \mid [4.6\%, 8.6\%] \mid [-6.6\%, +5.5\%]$ \\
+Thwaites Pixel $2\,\mathrm{km}$ ($2{,}065$) & $1.03$ ($1.000$, $13.2$) & $4.22$ ($0.0045$) & $5.83$ ($0.0005$, $255.7$ [$0.948$], $255.6$ [$0.0005$]) & $\tau=330.2$: $\mathbf{[71.2\%, 110.6\%]} \mid [1.8\%, 17.8\%] \mid [-18.8\%, +17.3\%]$ \\
+ & & & & $\tau_{\mathrm{cal}}=190.5$: $\mathbf{[73.4\%, 109.1\%]} \mid [2.4\%, 16.6\%] \mid [-18.0\%, +16.0\%]$ \\
+\midrule
+Pine Island Uniform ($P=1$) & --- & --- & $Z_{\mathrm{unif}}=3.59$ ($0.0405$, $100.7$ [$1.000$], $98.0$ [$0.186$]) & --- \\
+ & & & 50-int prof.\ (Gauss.\ plug-in): $Z_{\mathrm{unif,prof}}=4.08$ ($p_{\mathrm{Bonf}}=5.77\times 10^{-3}$) & \\
+Pine Island $Q_1$ $24\,\mathrm{km}$ ($27$) & $2.08$ ($0.976$, $48.5$) & $3.57$ ($0.039$) & $6.23$ ($0.0005$, $305.1$ [$0.0095$], $161.0$ [$0.0005$]) & $\tau_{\mathrm{cal}}=117.6$: $[45.8\%, 91.8\%] \mid [5.1\%, 25.4\%] \mid [+1.1\%, +31.0\%]$ \\
+Pine Island $Q_1$ $16\,\mathrm{km}$ ($49$) & $1.38$ ($1.000$, $36.5$) & $2.86$ ($0.378$) & $6.23$ ($0.0005$, $303.7$ [$0.0110$], $136.6$ [$0.0015$]) & $\tau_{\mathrm{cal}}=117.6$: $[33.4\%, 94.5\%] \mid [4.7\%, 28.7\%] \mid [-1.4\%, +41.1\%]$ \\
+Pine Island $Q_1$ $12\,\mathrm{km}$ ($74$) & $0.95$ ($1.000$, $18.9$) & $2.64$ ($0.589$) & $6.10$ ($0.0005$, $300.1$ [$0.0130$], $145.0$ [$0.0010$]) & $\tau_{\mathrm{cal}}=117.6$: $[31.2\%, 94.3\%] \mid [3.9\%, 29.0\%] \mid [-1.2\%, +42.4\%]$ \\
+Pine Island $Q_1$ $8\,\mathrm{km}$ ($138$) & $0.54$ ($1.000$, $7.3$) & $2.69$ ($0.536$) & $6.22$ ($0.0005$, $236.1$ [$0.214$], $65.1$ [$0.949$]) & $\tau_{\mathrm{cal}}=117.6$: $[13.9\%, 100.7\%] \mid [3.1\%, 33.6\%] \mid [-8.5\%, +57.0\%]$ \\
+Pine Island Pixel $2\,\mathrm{km}$ ($1{,}456$) & $0.00$ ($1.000$, $0.0$) & $1.97$ ($0.990$) & $5.56$ ($0.0005$, $113.2$ [$1.000$], $35.8$ [$1.000$]) & $\tau_{\mathrm{cal}}=117.6$: $\mathbf{[-11.8\%, 116.7\%]} \mid [2.3\%, 44.1\%] \mid [-28.9\%, +78.9\%]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.97\textwidth]{fig2_amundsen_dual_and_convergence.pdf}
+  \caption{Amundsen Sea dual witnesses and mesh convergence ($n = 3$, $N_{\mathrm{MC}} = 2{,}000$). \textbf{(a)--(b)}~Background $\log_{10}|\bu|$ ($\mathrm{m\,yr}^{-1}$) on Thwaites and Pine Island with the dominant $\ell_\infty$ LP dual witness ($w_{\mathrm{norm}} = 1$, red star) for $B \ge B(-20^\circ\mathrm{C})$. \textbf{(c)}~Refining from $24\,\mathrm{km}$ $Q_1$ to $2{,}065$ unconstrained $2\,\mathrm{km}$ pixels drives $Z_{\mathrm{free}}$ deep inside the $\mathrm{LE}_{99} = 4.04$ null band ($3.56$ to $1.03$), while uniform-$B$ and intact-ice curves stay above the band.}
+  \label{fig:amundsen}
+\end{figure}
+
+At fixed $\tau$, nested monotonicity holds across every refinement ($I_{24} \subset I_{12} \subset I_{\mathrm{pixel}}$ and $I_{16} \subset I_8 \subset I_{\mathrm{pixel}}$), and clean-room $\cos^4$ / $\ell_\infty$ checks match the same nesting (Appendix~\ref{app:verify}). Over $2{,}065$ unconstrained $2\,\mathrm{km}$ pixels with no finite-element smoothing, Thwaites' relaxed basal-drag power stays at least $71.2\%$ at $\tau = 330.2$ and $73.4\%$ at $\tau_{\mathrm{cal}} = 190.5$ ($81.8\%$ and $87.8\%$ on $8\,\mathrm{km}$ $Q_1$). Using direct heterogeneous MC covariance at fitted $\hat{\bb}_{\mathrm{free}}$ instead of fixed $B_{\mathrm{ref}}$ shifts Thwaites $8\,\mathrm{km}$ $Q_1$ by less than one percentage point ($[82.2\%, 103.8\%]$ at $\tau = 330.2$; $[88.8\%, 98.0\%]$ at $\tau_{\mathrm{cal,het}} = 191.4$), while Pine Island moves from $[13.9\%, 100.7\%]$ to $[16.2\%, 99.4\%]$. In $2\,\mathrm{km}$ pixel space on Pine Island, the budget widens to $[-11.8\%, 116.7\%]$ (the negative lower bound comes from the $2.5\,\sigma_{\mathrm{ub},j}$ slack in~\eqref{eq:relaxed-set}), leaving steady-state basal drag unpinned.
+
+\subsection{Hypercube Plug-In Scores, Heterogeneous MC, and Glen's Exponent Sweep}
+
+Partitioning $[0.047, 1.740]\,\mathrm{MPa\,yr}^{1/3}$ into 50 sub-intervals gives working-model Gaussian plug-in profile scores of $Z_{\mathrm{unif,prof}} = 5.88$ ($p_{\mathrm{Bonf}} = 8.80\times 10^{-7}$, on $[0.454, 0.488]$ near $B(-10^\circ\mathrm{C}) = 0.449$) on Thwaites and $Z_{\mathrm{unif,prof}} = 4.08$ ($p_{\mathrm{Bonf}} = 5.77\times 10^{-3}$, on $[0.522, 0.555]$) on Pine Island. Amundsen floating shelves stay quiet at $1.27 / 1.87$ ($p_{\mathrm{Bonf}} = 1.000$). A single coarse envelope across $[0.047, 1.740]$ inflates the variance more than twofold, pulling $Z$ down to $2.59$ and $1.82$ ($p_{\mathrm{Bonf}} = 1.000$).
+
+Table~\ref{tab:hypercube} lists the hypercube scores~\eqref{eq:hypercube} for spatially varying stiffness ($2m_{\mathrm{eq}}+m_{\mathrm{ub}} = 441$ on Thwaites, $258$ on Pine Island; $N_{\mathrm{MC}}=2{,}000$ adds about $1.6\%$ scale noise, shifting $Z \approx 6$ by $\sim 0.1$). Against the cold-ice box $[-20^\circ\mathrm{C}, -30^\circ\mathrm{C}] = [0.642, 0.850]\,\mathrm{MPa\,yr}^{1/3}$, Gaussian plug-in scores stay high on both $8\,\mathrm{km}$ $Q_1$ and $2\,\mathrm{km}$ pixels: $Z_{\mathrm{hyper}} = 6.58 / 5.93$ ($p_{\mathrm{Bonf}} = 1.03\times 10^{-8} / 6.66\times 10^{-7}$) on Thwaites, and $5.50 / 5.19$ ($p_{\mathrm{Bonf}} = 4.83\times 10^{-6} / 2.66\times 10^{-5}$) on Pine Island. Over $[-10^\circ\mathrm{C}, -30^\circ\mathrm{C}]$, Thwaites $8\,\mathrm{km}$ $Q_1$ reaches $Z_{\mathrm{hyper}} = 3.95$ ($p_{\mathrm{Bonf}} = 1.75\times 10^{-2}$), whereas $2\,\mathrm{km}$ pixel space ($3.14$, $p_{\mathrm{Bonf}} = 0.378$) and Pine Island ($2.15/1.82$, $p_{\mathrm{Bonf}} = 1.000$) show no flag. Widening the upper cap to $[-20^\circ\mathrm{C}, B_{\max} = 1.740]$ drops $Z_{\mathrm{hyper}}$ to $3.51 / 2.39$ ($p_{\mathrm{Bonf}} = 0.098 / 1.000$) on Thwaites and $3.58 / 2.83$ ($p_{\mathrm{Bonf}} = 0.044 / 0.601$) on Pine Island. At $2\,\mathrm{km}$ pixel resolution, $[-20^\circ\mathrm{C}, B_{\max}]$ is \emph{not} flagged on either glacier. Flagging $[-20^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ alone therefore does not determine which face of the box breaks without outside temperature data.
+
+At every fitted $\hat{\bb}_{\mathrm{opt}}$, direct heterogeneous MC scales obeyed $\max_k \sigma_{\mathrm{het},k}/\sigma_{\mathrm{hyper},k} \le 0.943 < 1.0$. Because $\hat{\bb}_{\mathrm{opt}}$ is fitted to the data, the right-hand columns of Table~\ref{tab:hypercube} are non-conservative plug-in checks. On Thwaites pixels for $[-20^\circ\mathrm{C}, B_{\max}]$, the full objective yields $p_{\mathrm{full}} = 0.948$ (Table~\ref{tab:amundsen}) and $0.988$ (Table~\ref{tab:hypercube}) because optimal pixels satisfy the inequalities with zero excess while the null counts inequality degrees of freedom; the separate equality-only SOCP gives $\chi^2_{\mathrm{eq,only}} = 255.6$ ($p_{\mathrm{eq,only}} = 0.0005$; $\cos^4$ check $Z = 5.41$). On Pine Island, $\chi^2_{\mathrm{eq,only}}$ flags $-20^\circ\mathrm{C}$ at $24, 16, 12\,\mathrm{km}$ ($p_{\mathrm{eq,only}} \le 0.0015$; $\cos^4$ $Z = 3.89$--$4.99$), then falls to $65.1$ ($p_{\mathrm{eq,only}} = 0.949$) at $8\,\mathrm{km}$ and $35.8$ ($p_{\mathrm{eq,only}} = 1.000$) in $2\,\mathrm{km}$ pixel space. There, local $\ell_\infty$ scores depend on bump width ($5.56$ Wendland vs.\ $2.09$ broader $\cos^4$) and Mahalanobis checks stay unflagged ($p_{\mathrm{full}} = 0.655$, $p_{\mathrm{eq,only}} = 0.555$).
+
+Sweeping Glen's exponent across $n = 1,\dots,5$ on $16\,\mathrm{km}$ $Q_1$-FE (Figure~\ref{fig:glen-itslive}a) keeps uniform-stiffness $\chi^2/k_{\mathrm{eq}}$ high on Thwaites at every $n$ ($2.95 \to 5.20$). Free damaged $B(x,y)$ stays compatible across all $n = 1,\dots,5$ on Pine Island ($Z_{\mathrm{free}} = 0.74$--$1.48$, $\chi^2/k_{\mathrm{eq}} = 0.099$--$0.601$, $p_{\mathrm{LE}} = 1.00$) and drops substantially on Thwaites ($\chi^2/k_{\mathrm{eq}} = 0.74$--$2.64$ on this coarse $16\,\mathrm{km}$ mesh before converging on finer grids). A single velocity snapshot therefore cannot separate Glen's $n$ from spatial stiffness variation on grounded ice.
+
+\begin{table}[t]
+\centering
+\caption{Hypercube triangle-inequality working-model Gaussian plug-in scores~\eqref{eq:hypercube} and data-fitted heterogeneous MC checks across cold-ice and wider stiffness boxes ($n = 3$; pixel het.\ MC uses $500$ draws).}
+\label{tab:hypercube}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l r l}
+\toprule
+\textbf{Basin \& Space} & \textbf{Stiffness Box ($\mathrm{MPa\,yr}^{1/3}$)} & \textbf{$Z_{\mathrm{hyper}}$ (Gauss.\ Plug-In $p_{\mathrm{Bonf}}$)} & \textbf{Plug-In Het.\ MC at $\hat{\bb}_{\mathrm{opt}}$ ($Z$ [$p_{\mathrm{LE}}$], $\chi^2_{\mathrm{full}}$ [$p$], $\chi^2_{\mathrm{eq}}$ [$p$])} \\
+\midrule
+Thwaites $Q_1$ $8\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.642, 0.850]$) & $\mathbf{6.58}$ ($1.03\times 10^{-8}$) & $7.79$ [$0.0005$], $501.6$ [$0.0005$], $501.6$ [$0.0005$] \\
+Thwaites $Q_1$ $8\,\mathrm{km}$ & $[-10^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.449, 0.850]$) & $3.95$ ($1.75\times 10^{-2}$) & --- \\
+Thwaites $Q_1$ $8\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, B_{\max}]$ ($[0.642, 1.740]$) & $3.51$ ($0.098$) & $6.97$ [$0.0005$], $453.4$ [$0.0075$], $452.9$ [$0.0005$] \\
+Thwaites Pixel $2\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.642, 0.850]$) & $\mathbf{5.93}$ ($6.66\times 10^{-7}$) & $7.72$ [$0.0020$], $493.9$ [$0.0060$], $493.9$ [$0.0020$] \\
+Thwaites Pixel $2\,\mathrm{km}$ & $[-10^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.449, 0.850]$) & $3.14$ ($0.378$) & --- \\
+Thwaites Pixel $2\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, B_{\max}]$ ($[0.642, 1.740]$) & $2.39$ ($1.000$) & $5.40$ [$0.0020$], $253.9$ [$0.988$], $253.7$ [$0.0020$] \\
+\midrule
+Pine Island $Q_1$ $8\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.642, 0.850]$) & $\mathbf{5.50}$ ($4.83\times 10^{-6}$) & $6.23$ [$0.0005$], $252.7$ [$0.109$], $107.6$ [$0.052$] \\
+Pine Island $Q_1$ $8\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, B_{\max}]$ ($[0.642, 1.740]$) & $3.58$ ($0.044$) & $6.22$ [$0.0005$], $210.8$ [$0.425$], $63.9$ [$0.959$] \\
+Pine Island $Q_1$ $8\,\mathrm{km}$ & $[-10^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.449, 0.850]$) & $2.15$ ($1.000$) & --- \\
+Pine Island Pixel $2\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.642, 0.850]$) & $\mathbf{5.19}$ ($2.66\times 10^{-5}$) & $5.79$ [$0.0020$], $211.6$ [$0.655$], $83.8$ [$0.555$] \\
+Pine Island Pixel $2\,\mathrm{km}$ & $[-20^\circ\mathrm{C}, B_{\max}]$ ($[0.642, 1.740]$) & $2.83$ ($0.601$) & $5.22$ [$0.0020$], $99.2$ [$1.000$], $33.0$ [$1.000$] \\
+Pine Island Pixel $2\,\mathrm{km}$ & $[-10^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.449, 0.850]$) & $1.82$ ($1.000$) & --- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\FloatBarrier
+\section{\texorpdfstring{Continental Antarctic Atlas ($10\,\mathrm{km}$) and Exploratory Alignment Diagnostics}{Continental Antarctic Atlas (10 km) and Exploratory Alignment Diagnostics}}\label{sec:continental}
+
+We next ran the $10\,\mathrm{km}$ continental Antarctic bundle~\cite{Hoo26} with $R = 22$--$40\,\mathrm{km}$ bumps, $N_{\mathrm{MC}} = 300$, a floored continental error model, and an active-flow halo $|\bu| > 75\,\mathrm{m\,yr^{-1}}$ to keep bumps off stagnant ridges. Table~\ref{tab:continental} and Figure~\ref{fig:continental} list the three floored floating-shelf controls, continental Lemma-0 budgets, and exploratory $\Calign$ quartiles. At $10\,\mathrm{km}$ resolution with $40\,\mathrm{km}$ $Q_1$ spacing, Amundsen yields $Z_{\mathrm{free}} = 9.01$, underscoring why the $2\,\mathrm{km}$ convergence audit of Section~\ref{sec:amundsen} is needed. Table~\ref{tab:continental} puts the resolved $2\,\mathrm{km}$ Amundsen rows beside the $10\,\mathrm{km}$ basins.
+
+\begin{table}[t]
+\centering
+\caption{Continental Antarctic audit ($10\,\mathrm{km}$ floored grid and resolved $2\,\mathrm{km}$ Amundsen reference rows): $0/4$ floating-shelf false positives, exploratory $\Calign$ quartiles, and relaxed Lemma-0 power budgets.}
+\label{tab:continental}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l r l r r r l}
+\toprule
+\textbf{Continental Basin} & \textbf{Bumps} & \textbf{Med $\Calign$ [IQR] (Expl.)} & \textbf{SIA $\rho_{\mathrm{def}}$} & \textbf{$Z_{\mathrm{free}}$ ($p_{\mathrm{LE}}$)} & \textbf{$Z_{\mathrm{unif}}$ ($p_{\mathrm{LE}}$)} & \textbf{Relaxed Lemma-0 Budget ($\Pi_b \mid \Pi_{\mathrm{visc}} \mid \Pi_{\mathrm{flux}}$)} \\
+\midrule
+Floating: Ross Shelf (floored) & $253$ & --- & $0.00\%$ & $0.55$ ($1.000$) & $1.16$ ($1.000$) & Zero-drag control (pass) \\
+Floating: Filchner--Ronne (floored) & $142$ & --- & $0.00\%$ & $0.75$ ($1.000$) & $1.24$ ($1.000$) & Zero-drag control (pass) \\
+Floating: Amery Shelf (floored) & $22$ & --- & $0.00\%$ & $0.23$ ($1.000$) & $0.46$ ($1.000$) & Zero-drag control (pass) \\
+\midrule
+Grounded: Siple Coast ($40\,\mathrm{km}$ $Q_1$) & $6$ & $0.884$ $[0.585, 0.984]$ & $0.00\%$ & $0.00$ ($1.000$) & $0.72$ ($0.997$) & $[18.5\%, 115.3\%] \mid [0.5\%, 19.4\%] \mid [-17.8\%, +64.0\%]$ \\
+Grounded: Pine Island ($2\,\mathrm{km}$, $8\,\mathrm{km}$ $Q_1$) & $86$ & $0.662$ $[0.334, 0.930]$ & $0.02\%$ & $0.54$ ($1.000$) & $3.59$ ($0.041$) & $[13.9\%, 100.7\%] \mid [3.1\%, 33.6\%] \mid [-8.5\%, +57.0\%]$ \\
+Grounded: Thwaites ($2\,\mathrm{km}$, $8\,\mathrm{km}$ $Q_1$) & $147$ & $0.636$ $[0.288, 0.922]$ & $0.86\%$ & $2.96$ ($0.461$) & $5.52$ ($0.0005$) & $[81.8\%, 104.1\%] \mid [2.7\%, 11.9\%] \mid [-12.2\%, +10.1\%]$ \\
+Grounded: Totten / Moscow Univ.\ ($40\,\mathrm{km}$ $Q_1$) & $24$ & $0.588$ $[0.259, 0.855]$ & $4.66\%$ & $3.28$ ($0.023$) & $3.94$ ($0.007$) & $[90.4\%, 100.6\%] \mid [2.0\%, 6.0\%] \mid [-3.6\%, +4.6\%]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_continental_controls_and_power.pdf}
+  \caption{Continental Antarctic audit ($n = 3$). \textbf{(a)}~Zero-drag floating ice-shelf controls yield $0/4$ false positives on Amundsen ($8\,\mathrm{km}$ $Q_1$), Ross, Filchner--Ronne, and Amery shelves, plotted alongside the four grounded Table~\ref{tab:continental} basins (all Amundsen rows from the resolved $2\,\mathrm{km}$ / $8\,\mathrm{km}$ $Q_1$ audit). \textbf{(b)}~Relaxed Lemma-0 power budgets for the same four grounded basins, contrasting laterally buttressed streams (Pine Island, Siple Coast) against bed-dissipated basins (Thwaites, Totten).}
+  \label{fig:continental}
+\end{figure}
+
+Adding the three continental floating shelves to the paired floored/raw Amundsen shelf check (Section~\ref{sec:amundsen}) gives $0/4$ false positives ($p_{\mathrm{LE}} = 1.000$). Median values of the exploratory geometric diagnostic $\Calign$ are $0.884$ on Siple Coast, $0.662$ on Pine Island, $0.636$ on Thwaites, and $0.588$ on Totten (clean-room values: $0.882, 0.662, 0.636, 0.569$). This comparison is exploratory and does not establish a causal $\Calign$--width relationship. Pine Island ($0.662$, IQR $[0.334, 0.930]$) and Thwaites ($0.636$, IQR $[0.288, 0.922]$) have strongly overlapping $\Calign$ quartiles despite a roughly $4{:}1$ gap in $\Pi_b/\Pi_d$ width ($87$ vs.\ $22$ percentage points on $8\,\mathrm{km}$ $Q_1$, reflecting Pine Island's narrower lateral confinement and larger viscous and flux terms). Siple Coast ($6$ bumps) and Totten ($24$ bumps) also use coarser $40\,\mathrm{km}$ $Q_1$ meshes.
+
+\section{Multi-Epoch Sliding-Law Bounds on NASA ITS\_LIVE v2.1 (2014--2022)}\label{sec:multiepoch}
+
+We applied Theorem~\ref{thm:multiepoch} to NASA JPL ITS\_LIVE v2.1 annual velocity mosaics~\cite{Gar25} over the Amundsen Sea sector (2014--2015 vs.\ 2021--2022; $99.94\%$--$100.0\%$ valid pixels across $139{,}491$ grounded cells), using BedMachine Antarctica V4 geometry~\cite{Mor20,Hoo26} and uniform thinning $\Delta H \in \{0, -10\,\mathrm{m}\}$. Holding surface slope $\nabla s$ fixed at the BedMachine/REMA reference omits spatially varying $\Delta\nabla s$ over 2014--2022. Over those seven years, Pine Island ($118$ bumps) sped up by $+10.7\%$ (median $540 \to 588\,\mathrm{m\,yr^{-1}}$, $p_{90} = +12.6\%$) and Thwaites ($197$ bumps) sped up by $+8.8\%$ (median $383 \to 430\,\mathrm{m\,yr^{-1}}$, $p_{90} = +17.6\%$).
+
+Four physical cases were solved for $m \in \{1, 2, 3, 5, 10, 20, \infty\}$ with $N_{\mathrm{MC}} = 200$ (Table~\ref{tab:itslive} and Figure~\ref{fig:glen-itslive}b). Both LP scaling and independent-seed joint 7-$m$ look-elsewhere calibration use shared geometry draws $(\delta H, \delta s)$ at $B_{\mathrm{ref}} = 0.57\,\mathrm{MPa\,yr}^{1/3}$, giving a working-model plug-in check rather than a worst-case composite-null bound.
+
+\begin{table}[t]
+\centering
+\caption{Multi-epoch Theorem~\ref{thm:multiepoch} scores on NASA JPL ITS\_LIVE v2.1 (2014--2015 vs.\ 2021--2022, $N_{\mathrm{MC}} = 200$, shared-geometry error model) across all four physical configurations and $\Delta H \in \{0, -10\,\mathrm{m}\}$.}
+\label{tab:itslive}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l l l}
+\toprule
+\textbf{Physical Configuration} & \textbf{Pine Island ($\Delta H = 0 / -10\,\mathrm{m}$)} & \textbf{Thwaites ($\Delta H = 0 / -10\,\mathrm{m}$)} & \textbf{Across $m \in \{1, 2, 3, 5, 10, 20, \infty\}$} \\
+\midrule
+Stationary ($B_2 = B_1$, $\beta_2^2 = \beta_1^2$) & $m=1$: $2.91 / 3.04$ ($p_{\mathrm{LE}}=0.856 / 0.682$); $m \ge 2$: $2.33$ & $m=1$: $1.69 / 1.91$; $m \ge 2$: $1.10$ ($p_{\mathrm{LE}}=1.000$) & Does not reject $m = 1$ \\
+Softening only ($B_2 \le B_1$, $\beta_2^2 = \beta_1^2$) & $m=1$: $2.154 / 2.164$; $m \ge 2$: $2.146 / 2.147$ & $1.102$ across all seven $m$ & Gap $<0.02$ (PIG); flat (Thw) \\
+Lubrication only ($B_2 = B_1$, $\beta_2^2 \le \beta_1^2$) & $2.332 / 2.333$ across all seven $m$ & $1.102$ across all seven $m$ & Flat within $2.5\times 10^{-8}$ of stat.\ $m \ge 2$ \\
+Both ($B_2 \le B_1$, $\beta_2^2 \le \beta_1^2$) & $2.146 / 2.147$ across all seven $m$ ($p_{\mathrm{LE}}=1.000$) & $1.102$ across all seven $m$ ($p_{\mathrm{LE}}=1.000$) & Flat across all seven $m$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+When ice stiffness and bed roughness are held fixed ($B_2 = B_1$, $\beta_2^2 = \beta_1^2$), the seven-year acceleration does not reject $m = 1$ on either glacier: joint 7-$m$ $95\%$ thresholds are $\mathrm{LE}_{95} = 4.07 / 4.02$ on Pine Island and $5.64 / 5.25$ on Thwaites ($p_{\mathrm{LE,single}} = p_{\mathrm{LE,joint7}} = 0.856 / 0.682$ on Pine Island; $1.000$ on Thwaites). Softening alone ($B_2 \le B_1$) cuts Pine Island's small $m = 1$ gap below $0.02$ and holds Thwaites at $Z = 1.102$ for all seven exponents. Lubrication alone ($\beta_2^2 \le \beta_1^2$,~\eqref{eq:multi-lub}) produces flat reported scores across all seven tested exponents on both glaciers ($2.332 / 2.333$ on Pine Island; $1.102$ on Thwaites, within $2.5\times 10^{-8}$ of stationary $m \ge 2$). Multi-epoch inversions over moderate decadal speedups~\cite{Gil16,Jou19,Jag26a,Jag26b} therefore depend strongly on priors for ice softening and basal hydrology.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_glen_n_and_itslive_m.pdf}
+  \caption{Flow-law and sliding-law sweeps. \textbf{(a)}~Glen's exponent sweep ($n = 1,\dots,5$, $16\,\mathrm{km}$ $Q_1$-FE): uniform-$B$ scores stay high on Thwaites at every $n$, while free damaged $B(x,y)$ fits across all $n$ on Pine Island and drops markedly on Thwaites. \textbf{(b)}~NASA JPL ITS\_LIVE v2.1 multi-epoch Theorem~\ref{thm:multiepoch} scores across $m \in \{1, 2, 3, 5, 10, 20, \infty\}$ for all four configurations ($\Delta H = 0$).}
+  \label{fig:glen-itslive}
+\end{figure}
+
+\FloatBarrier
+\section{Data Availability}\label{sec:data}
+
+All datasets are publicly archived with no authentication required. The Amundsen ($2\,\mathrm{km}$) and continental ($10\,\mathrm{km}$) bundles~\cite{Hoo26} integrate BedMachine Antarctica V4~\cite{Mor20}, REMA~\cite{How19}, and MEaSUREs InSAR V2~\cite{Rig17}; multi-epoch velocities come from NASA JPL ITS\_LIVE v2.1~\cite{Gar25}. Analysis code, frozen numerical outputs, spatial dual-witness arrays, clean-room checks, and figures are included in the companion data package.
+
+\section{Discussion}\label{sec:discussion}
+
+Transverse-to-flow elimination sits beside regularized adjoint and linearized MAP inversions~\cite{Gud08,Ran21,Sch26,Jag26a,Jag26b} and tells them apart from the data itself: it shows what surface fields fix on their own versus what enters through Tikhonov penalties or assumed sliding laws. Laterally buttressed streams (Pine Island, Siple Coast) keep broad steady-state power ranges ($[-11.8\%, 116.7\%]$ in $2\,\mathrm{km}$ pixel space on Pine Island). On wide, unbuttressed Thwaites Glacier, basal-drag power is tightly pinned: at least $71.2\%$ ($\tau = 330.2$) and $73.4\%$ ($\tau_{\mathrm{cal}} = 190.5$) over $2{,}065$ unconstrained $2\,\mathrm{km}$ pixels, or $\ge 81.8\%$ and $\ge 87.8\%$ on $8\,\mathrm{km}$ $Q_1$. On the $10\,\mathrm{km}$ grid, Totten's $40\,\mathrm{km}$ $Q_1$ range $[90.4\%, 100.6\%]$ also points to bed-dominated dissipation, though that mesh is still unconverged and shows mild tension with the free model ($Z_{\mathrm{free}} = 3.28$, $p_{\mathrm{LE}} = 0.023$) until tested at $1$--$2\,\mathrm{km}$. Under the working-model Gaussian plug-in model (finite-$N_{\mathrm{MC}} = 2{,}000$ scales), Thwaites resists uniform stiffness ($Z_{\mathrm{unif,prof}} = 5.88$, plug-in $p_{\mathrm{Bonf}} = 8.80\times 10^{-7}$). Both Thwaites and Pine Island give high hypercube scores against $[-20^\circ\mathrm{C}, -30^\circ\mathrm{C}]$ ($[0.642, 0.850]\,\mathrm{MPa\,yr}^{1/3}$) even on $2\,\mathrm{km}$ pixels ($p_{\mathrm{Bonf}} \le 2.7\times 10^{-5}$), yet stay unflagged over $[-20^\circ\mathrm{C}, 1.740]$ at pixel resolution.
+
+\subsection{Limitations}
+
+On the $10\,\mathrm{km}$ floored continental grid ($|\bu| > 75\,\mathrm{m\,yr^{-1}}$), the bump radius $R = 22$--$40\,\mathrm{km}$ restricts testing to wide, fast basins; narrower outlets (Rutford, Recovery, Lambert, Byrd, Jakobshavn) require $1$--$2\,\mathrm{km}$ grids. Equation~\eqref{eq:Mdef} takes isotropic Glen viscosity $\bN = B\bM$; strong crystal-orientation fabrics~\cite{Wan25} give a fourth-order viscosity tensor whose divergence need not vanish along $\bu^\perp$.
+
+Since noise empties $\Piso(\bu, H, s; n)$, every Lemma-0 $\Pi_b/\Pi_d$ interval is conditional on $B \in [0.047, 1.740]$ ($\mathrm{MPa\,yr}^{1/3}$), the discrete space $V_h$ ($Q_1$ or $2\,\mathrm{km}$ pixels, omitting sub-pixel variation), and $(\tau, 2.5\,\sigma_{\mathrm{ub},j})$ in~\eqref{eq:relaxed-set}. Finite-$N_{\mathrm{MC}}$ covariances around $(\bu_{\mathrm{obs}}, H_{\mathrm{obs}}, s_{\mathrm{obs}})$ give working-model plug-in sensitivity scores and no worst-case bound over unknown true states. Section~\ref{sec:bp-stress} integrates a prescribed 16-layer vertical-shear profile $\tilde{\bu}_{\mathrm{def}}$ (without solving the coupled 3D elliptic PDE or enforcing $\nabla\times(\btau_d/H) = 0$), real-margin $\eta_{\mathrm{3D}}/\eta_{\mathrm{SSA,loc}}$ ratios are SIA surface-strain proxies, and Section~\ref{sec:multiepoch} sets $\Delta\nabla s = \mathbf{0}$ over 2014--2022.
+
+\subsection{Open Questions and Conjectures}
+
+\begin{openquestion}[Sub-$5\,\mathrm{km}$ Anisotropic Basal Form-Drag Certification on Thwaites and Rutford]\label{oq:formdrag}
+Using $500\,\mathrm{m}$--$1\,\mathrm{km}$ BedMachine, REMA, and ITS\_LIVE data together with $2$--$4\,\mathrm{km}$ bilinear $Q_1$ meshes and coupled 3D Blatter--Pattyn negative controls, can oblique traction ribs and mega-scale glacial lineations~\cite{Ser13} be separated from isotropic sliding $\btau_b = \gamma\bu$ at $>5\sigma$?
+\end{openquestion}
+
+\begin{openquestion}[Orthotropic Englacial Crystal Fabric vs.\ Oblique Basal Drag]\label{oq:fabric}
+Where radar polarimetry reveals strong girdle or single-maximum crystal-orientation fabrics~\cite{Wan25}, what minimal convex viscosity cone separates orthotropic englacial anisotropy (with isotropic basal drag $\btau_b = \gamma\bu$) from isotropic ice over oblique anisotropic basal form-drag?
+\end{openquestion}
+
+\begin{conjecture}[Optimal Cauchy-Transversal Sensor Placement Collapsing Characteristic Blindness]\label{conj:cauchy}
+In grounded ice streams obeying~\eqref{eq:transport}, suppose $B(x,y)$ is anchored by borehole temperatures, radar attenuation, or active seismic shots along a 1D Cauchy transversal $\Sigma_{\mathrm{in}}$ that crosses every characteristic of $\bc = \bM\bu^\perp$ once. Then the basal-drag power width $\Pi_{b,\max} - \Pi_{b,\min}$ shrinks at the minimax rate $O(K^{-1})$ in the sensor count $K$, beating uniform or trunk-only sampling on laterally buttressed streams like Pine Island Glacier.
+\end{conjecture}
+
+\begin{openquestion}[Synchronized ICESat-2/CryoSat-2 Elevation-Slope Evolution in Theorem~\ref{thm:multiepoch}]\label{oq:icesat}
+Suppose multi-epoch NASA ITS\_LIVE v2.1 velocities are paired with synchronized thinning $\Delta H(x,y,t)$ and slope changes $\Delta\nabla s(x,y,t)$ over 2005--2026. Can~\eqref{eq:multi-lub} in Theorem~\ref{thm:multiepoch} then prove statistically significant lower bounds $m_{\min} > 1$ on Pine Island, Thwaites, and Jakobshavn Isbr\ae{} while still permitting shear-margin softening $B_2 \le B_1$?
+\end{openquestion}
+
+\FloatBarrier
+\clearpage
+\appendix
+\section{Verification and Clean-Room Structural Sensitivity Summary}\label{app:verify}
+
+Table~\ref{tab:verify} records all deterministic checks for the primary Wendland-bump solver beside the clean-room verifier (raised-cosine $\cos^4$ bumps, joint-covariance signed-slack Mahalanobis objective, and $\ell_\infty$ LP feasible set on the Amundsen grids).
+
+\begin{table}[ht]
+\centering
+\caption{Summary of exact theorem identities, primal--dual SOCP gaps, clean-room structural sensitivity checks, and dual-BLAS replay.}
+\label{tab:verify}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Verification Test} & \textbf{Primary Solver (Wendland / \eqref{eq:socp-primal})} & \textbf{Independent Clean-Room Check ($\cos^4$ / Alt.\ LP)} \\
+\midrule
+Straight-channel gauge twins (Thm~\ref{thm:gauge}) & Rel.\ residual $4.40\times 10^{-20}$ ($B_1$), $4.14\times 10^{-20}$ ($B_2$) & Replicated offline (exact null mode) \\
+1-pixel discrete-IBP halo (Thm~\ref{thm:socp}) & $4.30\times 10^{-4} \to 2.36\times 10^{-16}$ & $1.03\times 10^{-3} \to 0.00\times 10^0$ \\
+Conic strong duality~\eqref{eq:socp-primal}--\eqref{eq:socp-dual} & Rel.\ gap $9.91\times 10^{-12}$--$5.94\times 10^{-11}$ (4 live SOCPs) & Confirmed strong primal--dual equality \\
+Partition-of-unity mesh invariance & $5.44\times 10^{-16}$ (Thwaites), $4.82\times 10^{-16}$ (Pine Island) & $5.44\times 10^{-16}$ / $4.82\times 10^{-16}$ (identical) \\
+Multi-epoch elimination~\eqref{eq:multi-eq} & $2.8\times 10^{-17}$ ($m=1$), $2.5\times 10^{-16}$ ($m=3$), $5.6\times 10^{-15}$ ($\infty$) & $1.34\times 10^{-15}$, $3.41\times 10^{-15}$, $2.43\times 10^{-15}$ \\
+Lubrication margin~\eqref{eq:multi-lub} & $+0.850$ ($m=1$), $+0.875$ ($m=3$), $+0.911$ ($m=\infty$) & $+0.850$, $+0.875$, $+0.911$ \\
+Noisy isotropic SSA controls ($15$ trials) & $0/15$ FP ($[0.0\%, 21.8\%]$), med $Z=0.525$, max $1.236$ & Dual-BLAS cross-host HiGHS LP diff: $0.000$ \\
+Thwaites nested $\Pi_b/\Pi_d$ ($16\to 8\to 2\,\mathrm{km}$) & $[86.9, 100.0] \subset [81.8, 104.1] \subset [71.2, 110.6]\%$ & $[82.0, 101.9] \subset [76.3, 106.8] \subset [62.1, 114.3]\%$ \\
+Pine Island nested $\Pi_b/\Pi_d$ ($16\to 8\to 2\,\mathrm{km}$) & $[33.4, 94.5] \subset [13.9, 100.7] \subset [-11.8, 116.7]\%$ & $[54.2, 88.3] \subset [20.7, 99.5] \subset [-11.7, 123.6]\%$ \\
+Exploratory $\Calign$ medians (Siple/PIG/Thw/Tot) & $0.884$, $0.662$, $0.636$, $0.588$ & $0.882$, $0.662$, $0.636$, $0.569$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begingroup\raggedright
+\begin{thebibliography}{Jag26a}
+
+\bibitem[Art15]{Art15}
+R.~J.~Arthern, R.~C.~A.~Hindmarsh, and C.~R.~Williams,
+\emph{Flow speed within the Antarctic ice sheet and its controls inferred from satellite observations},
+J.\ Geophys.\ Res.\ Earth Surf.\ \textbf{120} (2015), no.~7, 1171--1188.
+\url{https://doi.org/10.1002/2014JF003239}
+
+\bibitem[Bon18]{Bon18}
+P.~D.~Bons, T.~Kleiner, M.-G.~Llorens, D.~J.~Prior, T.~Sachau, I.~Weikusat, and D.~Jansen,
+\emph{Greenland Ice Sheet: higher nonlinearity of ice flow significantly reduces estimated basal motion},
+Geophys.\ Res.\ Lett.\ \textbf{45} (2018), no.~13, 6542--6548.
+\url{https://doi.org/10.1029/2018GL078356}
+
+\bibitem[Bou19]{Bou19}
+M.~Bougamont, P.~Christoffersen, I.~Nias, et al.,
+\emph{Contrasting hydrological controls on bed properties during the acceleration of Pine Island Glacier, West Antarctica},
+J.\ Geophys.\ Res.\ Earth Surf.\ \textbf{124} (2019), no.~1, 80--96.
+\url{https://doi.org/10.1029/2018JF004707}
+
+\bibitem[Bri21]{Bri21}
+D.~Brinkerhoff, A.~Aschwanden, and M.~Fahnestock,
+\emph{Constraining subglacial processes from surface velocity observations using surrogate-based Bayesian inference},
+J.\ Glaciol.\ \textbf{67} (2021), no.~263, 385--403.
+\url{https://doi.org/10.1017/jog.2020.112}
+
+\bibitem[Cuf10]{Cuf10}
+K.~M.~Cuffey and W.~S.~B.~Paterson,
+\emph{The Physics of Glaciers}, 4th ed.,
+Academic Press, 2010.
+
+\bibitem[Gar25]{Gar25}
+A.~S.~Gardner, C.~A.~Greene, J.~H.~Kennedy, M.~A.~Fahnestock, M.~Liukis, L.~A.~L\'opez, Y.~Lei, T.~A.~Scambos, and A.~Dehecq,
+\emph{ITS\_LIVE global glacier velocity data in near-real time},
+The Cryosphere \textbf{19} (2025), no.~9, 3517--3533.
+\url{https://doi.org/10.5194/tc-19-3517-2025}
+
+\bibitem[Get25]{Get25}
+B.~Getraer and M.~Morlighem,
+\emph{Increasing the Glen--Nye power-law exponent accelerates ice-loss projections for the Amundsen Sea Embayment, West Antarctica},
+Geophys.\ Res.\ Lett.\ \textbf{52} (2025), no.~7, e2024GL112516.
+\url{https://doi.org/10.1029/2024GL112516}
+
+\bibitem[Gil16]{Gil16}
+F.~Gillet-Chaulet, G.~Durand, O.~Gagliardini, C.~Mosbeux, J.~Mouginot, F.~R\'emy, and C.~Ritz,
+\emph{Assimilation of surface velocities acquired between 1996 and 2010 to constrain the form of the basal friction law under Pine Island Glacier},
+Geophys.\ Res.\ Lett.\ \textbf{43} (2016), no.~19, 10311--10321.
+\url{https://doi.org/10.1002/2016GL069937}
+
+\bibitem[Gol13]{Gol13}
+D.~N.~Goldberg and P.~Heimbach,
+\emph{Parameter and state estimation with a time-dependent adjoint marine ice sheet model},
+The Cryosphere \textbf{7} (2013), no.~6, 1659--1678.
+\url{https://doi.org/10.5194/tc-7-1659-2013}
+
+\bibitem[Gud08]{Gud08}
+G.~H.~Gudmundsson and M.~Raymond,
+\emph{On the limit to resolution and information on basal properties obtainable from surface data on ice streams},
+The Cryosphere \textbf{2} (2008), no.~2, 167--178.
+\url{https://doi.org/10.5194/tc-2-167-2008}
+
+\bibitem[Hoo26]{Hoo26}
+Hoosier Model Land-Ice Input Dataset,
+\emph{Antarctic ice-sheet input bundles (Amundsen $2\,\mathrm{km}$; continental $10\,\mathrm{km}$ v3)},
+Zenodo Dataset, 2026.
+\url{https://doi.org/10.5281/zenodo.23818110}
+
+\bibitem[How19]{How19}
+I.~M.~Howat, C.~Porter, B.~E.~Smith, M.-J.~Noh, and P.~Morin,
+\emph{The Reference Elevation Model of Antarctica},
+The Cryosphere \textbf{13} (2019), no.~2, 665--674.
+\url{https://doi.org/10.5194/tc-13-665-2019}
+
+\bibitem[Jag26a]{Jag26a}
+E.~Jager et al.,
+\emph{Insights from an ensemble inverse method to quantify basal friction uncertainties for ice-sheet models. Part~1: Greenland Ice Sheet},
+J.\ Geophys.\ Res.\ Earth Surf.\ \textbf{131} (2026), no.~11, e2026JF009181.
+\url{https://doi.org/10.1029/2026JF009181}
+
+\bibitem[Jag26b]{Jag26b}
+E.~Jager et al.,
+\emph{Insights from an ensemble inverse method to quantify basal friction uncertainties for ice-sheet models---Part~2: Antarctic ice sheet},
+ESS Open Archive, 2026.
+\url{https://doi.org/10.22541/essoar.177099457.70593031/v1}
+
+\bibitem[Jou19]{Jou19}
+I.~Joughin, B.~E.~Smith, and C.~G.~Schoof,
+\emph{Regularized Coulomb friction laws for ice sheet sliding: application to Pine Island Glacier, Antarctica},
+Geophys.\ Res.\ Lett.\ \textbf{46} (2019), no.~9, 4764--4771.
+\url{https://doi.org/10.1029/2019GL082526}
+
+\bibitem[Jou24]{Jou24}
+I.~Joughin, D.~Shapero, and P.~Dutrieux,
+\emph{Responses of the Pine Island and Thwaites glaciers to melt and sliding parameterizations},
+The Cryosphere \textbf{18} (2024), no.~5, 2583--2601.
+\url{https://doi.org/10.5194/tc-18-2583-2024}
+
+\bibitem[Lil26]{Lil26}
+D.~A.~Lilien et al.,
+\emph{Effect of the flow-law exponent on ice-stream sensitivity to melt},
+J.\ Geophys.\ Res.\ Earth Surf.\ \textbf{131} (2026), no.~3, e2025JF008726.
+\url{https://doi.org/10.1029/2025JF008726}
+
+\bibitem[Mac89]{Mac89}
+D.~R.~MacAyeal,
+\emph{Large-scale ice flow over a viscous basal sediment: theory and application to Ice Stream~B, Antarctica},
+J.\ Geophys.\ Res.\ Solid Earth \textbf{94} (1989), no.~B4, 4071--4087.
+\url{https://doi.org/10.1029/JB094iB04p04071}
+
+\bibitem[Mac93]{Mac93}
+D.~R.~MacAyeal,
+\emph{A tutorial on the use of control methods in ice-sheet modeling},
+J.\ Glaciol.\ \textbf{39} (1993), no.~131, 91--98.
+\url{https://doi.org/10.3189/S0022143000015744}
+
+\bibitem[Mil22]{Mil22}
+J.~D.~Millstein, B.~M.~Minchew, and S.~S.~Pegler,
+\emph{Ice viscosity is more sensitive to stress than commonly assumed},
+Commun.\ Earth Environ.\ \textbf{3} (2022), no.~1, 57.
+\url{https://doi.org/10.1038/s43247-022-00385-x}
+
+\bibitem[Mor20]{Mor20}
+M.~Morlighem, E.~Rignot, T.~Binder, D.~Blankenship, R.~Drews, G.~Eagles, et al.,
+\emph{Deep glacial troughs and stabilizing ridges unveiled beneath the margins of the Antarctic ice sheet},
+Nature Geosci.\ \textbf{13} (2020), no.~2, 132--137.
+\url{https://doi.org/10.1038/s41561-019-0510-8}
+
+\bibitem[Ran21]{Ran21}
+M.~Ranganathan, B.~Minchew, C.~R.~Meyer, and G.~H.~Gudmundsson,
+\emph{A new approach to inferring basal drag and ice rheology in ice streams, with applications to West Antarctic ice streams},
+J.\ Glaciol.\ \textbf{67} (2021), no.~262, 229--242.
+\url{https://doi.org/10.1017/jog.2020.95}
+
+\bibitem[Ray96]{Ray96}
+C.~Raymond,
+\emph{Shear margins in glaciers and ice sheets},
+J.\ Glaciol.\ \textbf{42} (1996), no.~140, 90--102.
+\url{https://doi.org/10.3189/S0022143000030550}
+
+\bibitem[Rig11]{Rig11}
+E.~Rignot, J.~Mouginot, and B.~Scheuchl,
+\emph{Ice flow of the Antarctic Ice Sheet},
+Science \textbf{333} (2011), no.~6048, 1427--1430.
+\url{https://doi.org/10.1126/science.1208336}
+
+\bibitem[Rig17]{Rig17}
+E.~Rignot, J.~Mouginot, and B.~Scheuchl,
+\emph{MEaSUREs InSAR-based Antarctica ice velocity map, Version~2},
+NASA National Snow and Ice Data Center Distributed Active Archive Center, 2017.
+\url{https://doi.org/10.5067/D7GK8F5J8M8R}
+
+\bibitem[Sch05]{Sch05}
+C.~Schoof,
+\emph{The effect of cavitation on glacier sliding},
+Proc.\ R.\ Soc.\ A \textbf{461} (2005), no.~2055, 609--627.
+\url{https://doi.org/10.1098/rspa.2004.1350}
+
+\bibitem[Sch26]{Sch26}
+C.~A.~O.~Schelpe and G.~H.~Gudmundsson,
+\emph{On the theoretical limitations of joint inversion for basal slipperiness and effective viscosity in ice-flow models},
+The Cryosphere \textbf{20} (2026), no.~10, 6003--6020.
+\url{https://doi.org/10.5194/tc-20-6003-2026}
+
+\bibitem[Ser13]{Ser13}
+O.~V.~Sergienko and R.~C.~A.~Hindmarsh,
+\emph{Regular patterns in frictional resistance of ice-stream beds seen by surface data inversion},
+Science \textbf{342} (2013), no.~6162, 1086--1089.
+\url{https://doi.org/10.1126/science.1243903}
+
+\bibitem[Van89]{Van89}
+C.~J.~Van~der~Veen and I.~M.~Whillans,
+\emph{Force budget: I.\ Theory and numerical methods},
+J.\ Glaciol.\ \textbf{35} (1989), no.~119, 53--60.
+\url{https://doi.org/10.3189/002214389793701581}
+
+\bibitem[Wan25]{Wan25}
+Y.~Wang, C.-Y.~Lai, D.~J.~Prior, and C.~Cowen-Breen,
+\emph{Deep learning the flow law of Antarctic ice shelves},
+Science \textbf{387} (2025), no.~6739, 1219--1224.
+\url{https://doi.org/10.1126/science.adp3300}
+
+\bibitem[Wat24]{Wat24}
+R.~H.~Watkins, J.~N.~Bassis, M.~D.~Thouless, and A.~Luckman,
+\emph{High basal melt rates and high strain rates lead to more fractured ice},
+J.\ Geophys.\ Res.\ Earth Surf.\ \textbf{129} (2024), no.~4, e2023JF007366.
+\url{https://doi.org/10.1029/2023JF007366}
+
+\bibitem[Wol23]{Wol23}
+M.~Wolovick, A.~Humbert, T.~Kleiner, and M.~R\"uckamp,
+\emph{Regularization and L-curves in ice sheet inverse models: a case study in the Filchner--Ronne catchment},
+The Cryosphere \textbf{17} (2023), no.~12, 5027--5060.
+\url{https://doi.org/10.5194/tc-17-5027-2023}
+
+\bibitem[Zoe20]{Zoe20}
+L.~K.~Zoet and N.~R.~Iverson,
+\emph{A slip law for glaciers on deformable beds},
+Science \textbf{368} (2020), no.~6486, 76--78.
+\url{https://doi.org/10.1126/science.aaz1183}
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
